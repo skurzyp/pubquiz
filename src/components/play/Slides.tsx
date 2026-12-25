@@ -1,31 +1,39 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import { Pint } from "@/components/admin/Pint";
+import { rollMat } from "@/components/motion/motion";
+import { useReveal } from "@/components/motion/useReveal";
 import type { Slide } from "@/lib/deck";
 import { matFor } from "@/lib/mats";
 import type { Category, Question, Quiz } from "@/lib/types";
 import { Fit } from "./Fit";
 import { Icon, type IconName } from "./Icon";
+import { lengthOf, type Length } from "./length";
 import { AudioClip, Clip } from "./Media";
 import { listOf, tie, type Strings } from "./strings";
 import styles from "./slides.module.css";
 
+/** `shade` and `textShade` are the inks dithered into the other two. */
 interface Ground {
   ground: string;
+  shade: string;
   text: string;
+  textShade: string;
 }
-const INK: Ground = { ground: "var(--ink)", text: "var(--paper)" };
+const INK: Ground = { ground: "var(--ink)", shade: "var(--ink-shade)", text: "var(--paper)", textShade: "var(--line)" };
+const PAPER: Ground = { ground: "var(--paper)", shade: "var(--line)", text: "var(--ink)", textShade: "var(--ink-shade)" };
 
 /** A full slide. Everything inside is sized from the box it is given. */
-function Frame({ colours, layout, children }: { colours: Ground; layout: string; children: ReactNode }) {
+function Frame({ colours, layout, length, children }: { colours: Ground; layout: string; length?: Length; children: ReactNode }) {
   return (
-    <section className={styles.slide} style={{ "--ground": colours.ground, "--on": colours.text } as CSSProperties}>
-      <div className={`${styles.canvas} ${layout}`}>{children}</div>
+    <section className={styles.slide} style={{ "--ground": colours.ground, "--shade": colours.shade, "--on": colours.text, "--on-shade": colours.textShade } as CSSProperties}>
+      <div className={`${styles.canvas} ${layout}`} data-length={length}>{children}</div>
     </section>
   );
 }
 
-function Mat({ className, children }: { className: string; children: ReactNode }) {
+function Mat({ ref, className, children }: { ref?: Ref<HTMLDivElement>; className: string; children: ReactNode }) {
   return (
-    <div className={`${styles.mat} ${className}`}>
+    <div ref={ref} className={`${styles.mat} ${className}`}>
       <div className={styles.matFace}>{children}</div>
     </div>
   );
@@ -37,7 +45,7 @@ function CategorySlide({ category, index, count, round, t, still }: { category: 
   const icon = kindIcon(category);
   return (
     <Frame colours={matFor(index)} layout={styles.category}>
-      <Mat className={`${styles.categoryMat} ${still ? "" : styles.rollIn}`}>
+      <Mat ref={still ? undefined : rollMat} className={styles.categoryMat}>
         <span className={styles.matNumber}>{index + 1}</span>
         <span className={styles.matLine}>
           {icon && <Icon name={icon} />}
@@ -59,7 +67,7 @@ function QuestionSlide({ category, categoryIndex, question, questionIndex, t }: 
   const interactive = category.kind !== "text";
   const video = question.media?.provider === "youtube";
   return (
-    <Frame colours={matFor(categoryIndex)} layout={video ? styles.withVideo : interactive ? styles.withAudio : styles.question}>
+    <Frame colours={matFor(categoryIndex)} layout={video ? styles.withVideo : interactive ? styles.withAudio : styles.question} length={lengthOf(question.prompt, t.promptLimits)}>
       <Mat className={styles.questionMat}>
         <span className={styles.matNumber}>{questionIndex + 1}</span>
         <span className={styles.matLine}>{t.of(category.questions.length)}</span>
@@ -117,12 +125,14 @@ function Recap({ category, categoryIndex, t }: { category: Category; categoryInd
 function Answers({ slide, step, count, t }: { slide: Extract<Slide, { type: "answers" }>; step: number; count: number; t: Strings }) {
   const { category, categoryIndex, round } = slide;
   const current = category.questions[step - 1];
+  const rows = useRef<HTMLOListElement>(null);
+  useReveal(step, () => rows.current!.querySelector(`.${styles.current} .${styles.rowText}`));
   return (
     <Frame colours={matFor(categoryIndex)} layout={styles.answers}>
       <div className={styles.answerSide}>
         <h1>{category.title}</h1>
         <Fit className={styles.answerBox}>
-          <ol className={styles.rows}>
+          <ol ref={rows} className={styles.rows}>
             {category.questions.map((q, i) => (
               <li key={q.id} className={`${styles.row} ${i === step - 1 ? styles.current : ""}`}>
                 <span className={styles.number}>{i + 1}</span>
@@ -151,17 +161,28 @@ function Answers({ slide, step, count, t }: { slide: Extract<Slide, { type: "ans
   );
 }
 
-/** The plain announcement slides: a big line, a few words and a mat. */
-function Notice({ colours, matColours, mat, title, foot, children }: { colours: Ground; matColours: string; mat: ReactNode; title: string; foot?: string; children: ReactNode }) {
+/** The plain announcement slides: a big line, a few words and a mat, or the pint when there is no mat. */
+function Notice({ colours, matColours, mat, title, foot, children }: { colours: Ground; matColours?: string; mat?: ReactNode; title: string; foot?: string; children: ReactNode }) {
   return (
     <Frame colours={colours} layout={styles.notice}>
-      <Mat className={`${styles.noticeMat} ${matColours}`}>{mat}</Mat>
+      {mat ? <Mat className={`${styles.noticeMat} ${matColours}`}>{mat}</Mat> : <Pint className={styles.pint} pour />}
       <Fit className={styles.titleBox}>
         <h1>{title}</h1>
         {children}
       </Fit>
       {foot && <p className={styles.foot}>{foot}</p>}
     </Frame>
+  );
+}
+
+/** Hidden until the host steps forward, keeping its room. */
+function Reveal({ step, children }: { step: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useReveal(step, () => ref.current);
+  return (
+    <div ref={ref} className={step > 0 ? undefined : styles.hidden}>
+      {children}
+    </div>
   );
 }
 
@@ -173,14 +194,14 @@ export function SlideView({ slide, step, quiz, t }: { slide: Slide; step: number
     case "intro": {
       const questions = quiz.categories.reduce((n, c) => n + c.questions.length, 0);
       return (
-        <Notice colours={INK} matColours={styles.lager} title={title} foot={`${t.categories(count)}, ${t.questions(questions)}`} mat={<span className={styles.matName}>Homemade Pub Quiz</span>}>
+        <Notice colours={INK} title={title} foot={`${t.categories(count)}, ${t.questions(questions)}`}>
           <p className={styles.sub}>{tie(t.ready)}</p>
         </Notice>
       );
     }
     case "rules":
       return (
-        <Frame colours={{ ground: "var(--paper)", text: "var(--ink)" }} layout={styles.rules}>
+        <Frame colours={PAPER} layout={styles.rules}>
           <Mat className={`${styles.rulesMat} ${styles.cherry}`}>
             <span className={styles.matName}>{t.rulesTitle}</span>
           </Mat>
@@ -226,7 +247,7 @@ export function SlideView({ slide, step, quiz, t }: { slide: Slide; step: number
       const { prompt, answer, funFact } = slide.tiebreaker;
       const asking = slide.type === "tiebreaker";
       return (
-        <Frame colours={{ ground: "var(--sky)", text: "var(--ink)" }} layout={styles.question}>
+        <Frame colours={matFor(2)} layout={styles.question} length={asking ? lengthOf(prompt, t.promptLimits) : "long"}>
           <Mat className={styles.questionMat}>
             <span className={styles.matNumber}>?</span>
             <span className={`${styles.matLine} ${styles.matWord}`}>{t.tiebreaker}</span>
@@ -235,10 +256,10 @@ export function SlideView({ slide, step, quiz, t }: { slide: Slide; step: number
             <Fit className={styles.promptBox}>
               <p className={asking ? styles.prompt : styles.asked}>{prompt}</p>
               {!asking && (
-                <div className={step > 0 ? styles.reveal : styles.hidden}>
+                <Reveal step={step}>
                   <p className={styles.bigAnswer}>{answer}</p>
                   <p className={styles.asked}>{funFact}</p>
-                </div>
+                </Reveal>
               )}
             </Fit>
           </div>
@@ -248,7 +269,7 @@ export function SlideView({ slide, step, quiz, t }: { slide: Slide; step: number
     }
     case "end":
       return (
-        <Notice colours={{ ground: "var(--cherry)", text: "var(--paper)" }} matColours={styles.lager} title={t.thanks} foot={title} mat={<span className={styles.matName}>Homemade Pub Quiz</span>}>
+        <Notice colours={matFor(1)} matColours={styles.lager} title={t.thanks} foot={title} mat={<span className={styles.matName}>Homemade Pub Quiz</span>}>
           <p className={styles.sub}>{t.applause}</p>
         </Notice>
       );

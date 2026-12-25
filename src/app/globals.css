@@ -1,4 +1,5 @@
-/* Look: a set of printed beer mats. Flat ink colours, one fat display face, round mats. */
+/* Look: beer mats printed with an ordered dither. A few inks, tone made of dots, a display face made of dots.
+   The dots come from public/dither, drawn by scripts/dither.mjs. */
 :root {
   --ink: #1f1650;
   --ink-soft: #5a5380;
@@ -11,22 +12,40 @@
   --sky: #a5d8f7;
   --danger: #b3173a;
 
-  --font-display: var(--font-fraunces), Georgia, serif;
+  /* The second ink of each colour, dithered into the first. */
+  --ink-shade: #4634a6;
+  --lager-shade: #ee8a1e;
+  --cherry-shade: #8c1238;
+  --bottle-shade: #04493f;
+  --sky-shade: #6fa9ee;
+
+  --font-display: var(--font-handjet), var(--font-schibsted), sans-serif;
   --font-body: var(--font-schibsted), system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--table); color: var(--ink); font-family: var(--font-body); font-size: 1rem; line-height: 1.5; }
+html { -webkit-text-size-adjust: 100%; accent-color: var(--ink); scrollbar-color: var(--ink) var(--table); }
+::selection { background: var(--lager); color: var(--ink); }
+body { position: relative; margin: 0; background: var(--table); color: var(--ink); font-family: var(--font-body); font-size: 1rem; line-height: 1.5; }
 h1, h2, h3, p, ul, ol, figure, fieldset { margin: 0; padding: 0; }
 fieldset { border: 0; min-width: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3 { text-wrap: balance; }
+/* Closes the hairlines between the dots of the display face at large sizes. */
+h1, h2 { -webkit-text-stroke: 0.02em currentColor; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* The ink bar behind the links on top of every screen, breaking up into dots. */
+body::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(4rem + 48px); background: var(--ink); image-rendering: pixelated;
+  mask: linear-gradient(#000 0 0) top / 100% 4rem no-repeat, url("/dither/edge.png") 0 4rem / 24px 48px repeat-x;
+}
+@media print { body::before { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  /* No transition at all, rather than a very short one: on every property, that made Fit measure the size before last. */
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }

@@ -8,6 +8,8 @@ export function counter(locale: string, forms: Forms) {
 }
 
 const en = {
+  /** Up to how many characters a question is short, medium and long. Sets its size on the slide, see length.ts. */
+  promptLimits: [100, 180, 260] as readonly [number, number, number],
   kinds: { text: "Questions", music: "Music", film: "Film" } satisfies Record<CategoryKind, string>,
   categories: counter("en", { one: "category", other: "categories" }),
   questions: counter("en", { one: "question", other: "questions" }),
@@ -73,6 +75,7 @@ const en = {
 };
 
 const pl: typeof en = {
+  promptLimits: [85, 155, 225],
   kinds: { text: "Pytania", music: "Muzyka", film: "Film" },
   categories: counter("pl", { one: "kategoria", few: "kategorie", many: "kategorii" }),
   questions: counter("pl", { one: "pytanie", few: "pytania", many: "pytań" }),

@@ -1,27 +1,46 @@
-.header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
-.header p { margin-top: 0.4rem; font-size: 1.1rem; max-width: 36rem; }
-/* The newest quiz: an ink table with its mats thrown on it, like the title slide. */
-.featured { background: var(--ink); color: var(--paper); border-radius: 6px; padding: clamp(1.25rem, 4vw, 2.5rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 2.25rem); }
-.intro { display: grid; justify-items: start; gap: 0.6rem; }
-.featured .intro h2 { font-size: clamp(2.25rem, 7.5vw, 4.25rem); line-height: 1.02; }
-.featured a:focus-visible, .featured button:focus-visible { outline-color: var(--paper); }
+/* The ink stage: the app's name, the newest quiz and the pint. Its lower edge breaks up into dots over the table. */
+.stage { position: relative; background: var(--ink); color: var(--paper); margin-bottom: 120px; }
+.stage::after { content: ""; position: absolute; inset: 100% 0 auto; height: 120px; background: var(--ink); mask: url("/dither/fade-down.png") 0 0 / 24px 120px repeat-x; image-rendering: pixelated; pointer-events: none; }
+.onStage { position: relative; padding-bottom: 2rem; }
+.onStage a:focus-visible, .onStage button:focus-visible { outline-color: var(--paper); }
+.header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-top: -3.25rem; }
+.header h1 { font-size: 2.6rem; font-weight: 500; }
+.header p { margin-top: 0.4rem; max-width: 30rem; text-wrap: balance; color: var(--line); }
+
+.pint { --dot: 1px; position: absolute; right: 0; top: 13.5rem; }
+@media (min-width: 40rem) { .pint { --dot: 2px; } }
+@media (min-width: 60rem) { .pint { --dot: 3px; top: 7.75rem; right: 4.5rem; } }
+
+.featured { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; margin-top: clamp(2.5rem, 7vw, 4.5rem); }
+/* Words keep clear of the pint. */
+.intro { display: grid; justify-items: start; gap: 0.75rem; padding-right: 136px; }
+.featured .intro h2 { font-weight: 700; font-size: clamp(3.25rem, 11vw, 7.5rem); line-height: 0.85; }
+.intro > p { max-width: 34rem; }
 .featured h2 a, .head a { text-decoration: none; }
 .featured h2 a:hover, .head a:hover { text-decoration: underline; text-decoration-thickness: 0.06em; }
-.table { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(5.5rem, 14vw, 8rem), 1fr)); gap: 1.5rem 1rem; }
+@media (min-width: 40rem) { .intro { padding-right: 270px; } }
+@media (min-width: 60rem) { .intro, .featured > .intro + div { padding-right: 470px; } .intro { min-height: 17rem; align-content: end; } }
+
+.table { display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(5.5rem, 14vw, 8rem), 1fr)); gap: 1.5rem 1rem; margin-top: 1rem; }
 .table li { display: grid; justify-items: start; align-content: start; gap: 0.7rem; font-weight: 600; line-height: 1.25; }
 .table li > :first-child { rotate: -7deg; }
 .table li:nth-child(3n + 2) > :first-child { rotate: 5deg; translate: 0 0.3rem; }
 .table li:nth-child(3n) > :first-child { rotate: -2deg; translate: 0 -0.2rem; }
 .table li > :last-child { min-width: 0; max-width: 100%; }
+/* The mats before they are thrown down, until the script takes them. The pose of `landing` in components/motion. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .stage:not([data-moved]) .table li > :first-child { animation: held 3s step-end; }
+}
+@keyframes held { from, to { transform: translate(-28px, -34px) rotate(-50deg) scale(1.15); } }
+.featured .secondary, .header > a { border-color: var(--paper); }
 .featured .main { background: var(--lager); border-color: var(--lager); color: var(--ink); }
-.featured .main:hover { background: var(--paper); border-color: var(--paper); }
+.featured .main:hover { background: conic-gradient(var(--lager-shade) 25%, transparent 0 50%, var(--lager-shade) 0 75%, transparent 0) 0 0 / 4px 4px var(--lager); }
 .featured .delete > button, .featured .reuse { color: var(--paper); }
 .featured .delete [role="group"] button:focus-visible { outline-color: var(--ink); }
-.delete { margin-left: auto; }
 
-.others { margin-top: 2.5rem; }
+.others { padding-block: 1rem 4rem; }
 .others h2 { margin-bottom: 0.75rem; }
-.list { background: var(--paper); border-radius: 6px; padding-inline: clamp(1rem, 3vw, 1.5rem); }
+.list { background: var(--paper); padding-inline: clamp(1rem, 3vw, 1.5rem); }
 .quiz { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 1.1rem; }
 .quiz + .quiz { border-top: 1px solid var(--line); }
 .about { flex: 1 1 20rem; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
@@ -29,12 +48,10 @@
 .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; line-height: 1.35; }
 .summary p { flex: 1 1 14rem; }
 .rowActions { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; margin-left: auto; }
-.state { font-weight: 700; font-size: 0.9rem; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 0 0.7rem; white-space: nowrap; }
+.state { font-weight: 700; font-size: 0.9rem; color: var(--ink); border: 2px solid var(--ink); padding: 0 0.7rem; white-space: nowrap; }
 .generating { background: var(--sky); }
 .review { background: var(--lager); }
 .state.ready { background: var(--bottle); border-color: var(--bottle); color: var(--paper); }
 .state.failed { background: var(--paper); border-color: var(--danger); color: var(--danger); }
-.empty { display: grid; gap: 1rem; justify-items: start; }
-.empty p { max-width: 34rem; }
 .mats { display: flex; flex-wrap: wrap; min-width: 0; padding-left: 0.75rem; }
 .mats > * { margin-left: -0.75rem; }

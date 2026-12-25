@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { landing, play, takeHold } from "@/components/motion/motion";
 import type { CategoryKind, QuizSummary } from "@/lib/types";
 import { api, messageOf } from "./api";
 import { ConfirmButton } from "./ConfirmButton";
 import { useStrings } from "./Language";
 import { Mat } from "./Mat";
 import { Menu } from "./Menu";
+import { Pint } from "./Pint";
 import menu from "./Menu.module.css";
 import styles from "./home.module.css";
 import ui from "./ui.module.css";
 
 export type HomeQuiz = QuizSummary & { kinds: CategoryKind[] };
 
-export function HomeList({ quizzes }: { quizzes: HomeQuiz[] }) {
+/** The home screen: `children` and the newest quiz share the ink stage, older quizzes lie on the table below. */
+export function HomeList({ quizzes, children }: { quizzes: HomeQuiz[]; children: ReactNode }) {
   const t = useStrings();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -27,6 +30,19 @@ export function HomeList({ quizzes }: { quizzes: HomeQuiz[] }) {
     const timer = setInterval(() => void api("/api/quizzes").catch(() => undefined).then(() => router.refresh()), 4000);
     return () => clearInterval(timer);
   }, [writing, router]);
+
+  const stage = useRef<HTMLDivElement>(null);
+  // Once per visit: refreshing while a quiz is written must not throw the mats again.
+  useLayoutEffect(() => {
+    const element = stage.current!;
+    const mats = element.querySelectorAll(`.${styles.table} li > :first-child`);
+    if (!mats.length || !takeHold(mats[0], element)) return;
+    const stop = play(mats, landing);
+    return () => {
+      stop?.();
+      delete element.dataset.moved;
+    };
+  }, []);
 
   async function remove(id: string) {
     setError(null);
@@ -44,10 +60,16 @@ export function HomeList({ quizzes }: { quizzes: HomeQuiz[] }) {
 
   return (
     <>
-      {error && <p className={ui.error} role="alert">{t.message(error)}</p>}
-      {featured && <Featured quiz={featured} remove={remove} />}
+      <div ref={stage} className={styles.stage}>
+        <div className={`${ui.page} ${styles.onStage}`}>
+          {children}
+          {error && <p className={ui.error} role="alert">{t.message(error)}</p>}
+          {(featured || quizzes.length === 0) && <Pint className={styles.pint} pour bubbles={5} />}
+          {featured && <Featured quiz={featured} remove={remove} />}
+        </div>
+      </div>
       {others.length > 0 && (
-        <section className={styles.others} aria-labelledby={featured && "others"}>
+        <section className={`${ui.page} ${styles.others}`} aria-labelledby={featured && "others"}>
           {featured && <h2 id="others">{t.home.others}</h2>}
           <ul className={styles.list}>
             {others.map((quiz) => <Row key={quiz.id} quiz={quiz} remove={remove} />)}
@@ -74,6 +96,14 @@ function Featured({ quiz, remove }: ItemProps) {
         <h2 lang={quiz.language}><Link href={`/quiz/${quiz.id}`}>{quiz.title}</Link></h2>
         {quiz.categoryTitles.length > 0 && <p>{t.categories(quiz.categoryTitles.length)}, {t.questions(quiz.questionCount)}</p>}
       </div>
+      <div className={ui.row}>
+        {quiz.status === "ready" && <Link className={`${ui.primary} ${styles.main}`} href={`/quiz/${quiz.id}/play`}>{t.play}</Link>}
+        <Link className={`${ui.button} ${quiz.status === "ready" ? styles.secondary : styles.main}`} href={`/quiz/${quiz.id}`}>{t.home.open}</Link>
+        <Link className={`${ui.quiet} ${styles.reuse}`} href={`/new?from=${quiz.id}`}>{t.home.reuse}</Link>
+        <span className={styles.delete}>
+          <ConfirmButton label={t.delete} name={t.home.deleteName(quiz.title)} question={t.deleteQuiz.question} confirm={t.deleteQuiz.confirm} onConfirm={() => remove(quiz.id)} />
+        </span>
+      </div>
       {quiz.categoryTitles.length > 0 && (
         <ul className={styles.table} aria-label={t.home.categories}>
           {quiz.categoryTitles.map((title, i) => (
@@ -84,14 +114,6 @@ function Featured({ quiz, remove }: ItemProps) {
           ))}
         </ul>
       )}
-      <div className={ui.row}>
-        {quiz.status === "ready" && <Link className={`${ui.primary} ${styles.main}`} href={`/quiz/${quiz.id}/play`}>{t.play}</Link>}
-        <Link className={`${ui.button} ${quiz.status === "ready" ? "" : styles.main}`} href={`/quiz/${quiz.id}`}>{t.home.open}</Link>
-        <Link className={`${ui.quiet} ${styles.reuse}`} href={`/new?from=${quiz.id}`}>{t.home.reuse}</Link>
-        <span className={styles.delete}>
-          <ConfirmButton label={t.delete} name={t.home.deleteName(quiz.title)} question={t.deleteQuiz.question} confirm={t.deleteQuiz.confirm} onConfirm={() => remove(quiz.id)} />
-        </span>
-      </div>
     </article>
   );
 }

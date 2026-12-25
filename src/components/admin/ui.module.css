@@ -1,22 +1,24 @@
-.page { width: min(100% - 2rem, 62rem); margin-inline: auto; padding-block: 1.5rem 4rem; overflow-wrap: anywhere; }
-.page h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.1; }
-.page h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; }
-.page h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; line-height: 1.25; }
+.page { width: min(100% - 2rem, 62rem); margin-inline: auto; padding-block: 0.75rem 4rem; overflow-wrap: anywhere; }
+.page h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.75rem, 8vw, 4.25rem); line-height: 0.95; }
+.page h2 { font-family: var(--font-display); font-weight: 500; font-size: 2.35rem; line-height: 1; }
+/* The dotted face needs size; smaller headings are set in the text face. */
+.page h3 { font-weight: 800; font-size: 1.3rem; line-height: 1.25; letter-spacing: -0.01em; }
 
-.back { font-weight: 600; }
-.sheet { background: var(--paper); border-radius: 6px; padding: clamp(1rem, 3.5vw, 2rem); }
+.back { font-weight: 600; color: var(--paper); text-underline-offset: 3px; }
+.back:focus-visible { outline-color: var(--paper); }
+.sheet { background: var(--paper); padding: clamp(1rem, 3.5vw, 2rem); }
 .muted { color: var(--ink-soft); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; }
 
 .button, .primary, .quiet, .danger {
   display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem;
-  border: 2px solid var(--ink); border-radius: 4px; padding: 0.3rem 0.9rem;
+  border: 2px solid var(--ink); padding: 0.3rem 0.95rem;
   font-weight: 600; line-height: 1.2; text-decoration: none; overflow-wrap: normal;
 }
 .button { background: var(--paper); color: var(--ink); }
-.button:hover:not(:disabled, [aria-pressed="true"]) { background: var(--table); }
+.button:hover:not(:disabled, [aria-pressed="true"]) { background: conic-gradient(var(--line) 25%, transparent 0 50%, var(--line) 0 75%, transparent 0) 0 0 / 4px 4px var(--paper); }
 .primary { background: var(--ink); color: var(--paper); }
-.primary:hover:not(:disabled) { background: #35286e; }
+.primary:hover:not(:disabled) { background: conic-gradient(var(--ink-shade) 25%, transparent 0 50%, var(--ink-shade) 0 75%, transparent 0) 0 0 / 4px 4px var(--ink); }
 .quiet { border-color: transparent; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding-inline: 0.25rem; }
 .danger { background: var(--danger); border-color: var(--danger); color: var(--paper); }
 .button:disabled, .primary:disabled, .quiet:disabled { opacity: 0.45; }
@@ -26,14 +28,15 @@
 .hint { color: var(--ink-soft); font-size: 0.9rem; }
 .input {
   width: 100%; min-width: 0; min-height: 2.6rem; padding: 0.45rem 0.65rem;
-  background: var(--paper); color: var(--ink); border: 2px solid var(--ink-soft); border-radius: 4px;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink-soft);
 }
 textarea.input { resize: vertical; field-sizing: content; min-height: 4.5rem; }
+.input:focus { border-color: var(--ink); }
 .input[aria-invalid="true"] { border-color: var(--danger); }
 .input::placeholder { color: var(--ink-soft); opacity: 0.85; }
 .fieldError { color: var(--danger); font-weight: 600; font-size: 0.9rem; }
 
-.notice, .error, .warning { border-radius: 4px; padding: 0.7rem 0.9rem; border: 2px solid; }
+.notice, .error, .warning { padding: 0.7rem 0.9rem; border: 2px solid; }
 .notice { border-color: var(--ink); background: var(--paper); }
 .error { border-color: var(--danger); background: var(--paper); color: var(--danger); font-weight: 600; }
 .warning { border-color: var(--ink); background: var(--lager); color: var(--ink); }

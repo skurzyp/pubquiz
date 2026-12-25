@@ -3,7 +3,7 @@
 .pass { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .nav {
   position: sticky; top: 0.5rem; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem;
-  margin-block: 1.25rem; padding: 0.4rem 0.5rem 0.4rem 0.4rem; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px;
+  margin-block: 1.25rem; padding: 0.4rem 0.5rem 0.4rem 0.4rem; background: var(--paper); border: 2px solid var(--ink);
 }
 .nav nav { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .nav ol { position: relative; display: flex; gap: 0.15rem; overflow-x: auto; scrollbar-width: none; }
@@ -19,8 +19,19 @@
 .here { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .nav > p { flex-basis: 100%; }
 .round { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 2rem; }
-.category { border-radius: 6px; background: var(--paper); scroll-margin-top: 5.5rem; }
-.band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(0.9rem, 2.5vw, 1.25rem) clamp(1rem, 3vw, 1.5rem); border-radius: 6px 6px 0 0; background: var(--ground); color: var(--on-ground); }
+.roundBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.roundBody[hidden], .body[hidden] { display: none; }
+.foldedRound { display: grid; gap: 0.4rem; padding: 0.9rem clamp(1rem, 3vw, 1.5rem); background: var(--paper); }
+.fold { display: inline-flex; align-items: baseline; gap: 0.5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.fold:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.fold svg { flex: none; width: 0.7em; height: 0.7em; fill: none; stroke: currentColor; stroke-width: 2.5; transition: transform 0.15s; }
+.fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
+.category { background: var(--paper); scroll-margin-top: 5.5rem; }
+.band {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(0.9rem, 2.5vw, 1.25rem) clamp(1rem, 3vw, 1.5rem); background: var(--ground); color: var(--on-ground); }
+.band::before { content: ""; position: absolute; inset: 0 0 0 auto; width: min(100%, 288px); background: var(--shade); mask: url("/dither/fade-right.png") right top / 288px 24px repeat-y; image-rendering: pixelated; }
+.band > * { position: relative; }
 .bandHead { flex: 1 1 18rem; display: flex; min-width: 0; align-items: center; gap: 1rem; }
 .bandTitle { display: grid; gap: 0.25rem; justify-items: start; min-width: 0; }
 .bandActions { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; gap: 0.5rem; }
@@ -29,14 +40,14 @@
 .band button[aria-pressed="true"], .actions button[aria-pressed="true"], .form button[aria-pressed="true"] {
   background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--paper) inset;
 }
-.badge { display: inline-block; justify-self: start; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 0 0.6rem; font-size: 0.85rem; font-weight: 700; }
+.badge { display: inline-block; justify-self: start; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); padding: 0 0.6rem; font-size: 0.85rem; font-weight: 700; }
 .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: clamp(0.75rem, 2vw, 1rem) clamp(0.75rem, 3vw, 1.5rem); }
 .question { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; gap: 0.25rem 0.5rem; padding: 0.9rem 0.5rem; border-top: 1px solid var(--line); scroll-margin-top: 5.5rem; }
 .question:first-child { border-top: 0; }
-.changed { box-shadow: inset 6px 0 0 var(--ink); }
+.changed { background: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0) 0 0 / 4px 4px no-repeat; background-repeat: repeat-y; background-size: 8px 4px; }
 .question.changed { padding-left: 0.875rem; }
-.marked { background: var(--table); }
-.number { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.3; }
+.marked { background-color: var(--table); }
+.number { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 0.9; }
 .content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; justify-items: start; }
 .content > * { max-width: 100%; }
 .content > form, .content > div { justify-self: stretch; }
@@ -45,17 +56,21 @@
 .actions { display: flex; align-items: center; align-self: start; justify-self: end; gap: 0.5rem; margin-top: -0.4rem; }
 .actions button[aria-pressed="true"] { padding-inline: 0.65rem; text-decoration: none; }
 .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-.ask { display: grid; gap: 0.5rem; border: 2px dashed var(--ink); border-radius: 4px; padding: 0.75rem; background: var(--paper); }
+.ask { display: grid; gap: 0.5rem; border: 2px dashed var(--ink); padding: 0.75rem; background: var(--paper); }
 .askHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .tiebreaker, .overall { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; margin-top: 2rem; }
 .bar {
   position: sticky; bottom: 0.5rem; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem;
-  margin-top: 1rem; padding: 0.75rem 1rem; background: var(--lager); border: 2px solid var(--ink); border-radius: 6px;
+  margin-top: 1rem; padding: 0.75rem 1rem; background: var(--lager); border: 2px solid var(--ink);
 }
 .bar p:first-child span { display: block; font-size: 0.9rem; }
 .bar > p[role="alert"] { flex-basis: 100%; }
 
+@media (prefers-reduced-motion: reduce) { .fold svg { transition: none; } }
+
 @media (max-width: 40rem) {
+  /* Behind the buttons only: the title runs the full width here. */
+  .band::before { top: auto; height: 72px; }
   .here { display: none; }
   .nav { flex-wrap: nowrap; justify-content: space-between; gap: 0.5rem; }
   .nav:has(> p) { flex-wrap: wrap; }

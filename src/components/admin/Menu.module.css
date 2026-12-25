@@ -2,10 +2,10 @@
 .panel {
   position: absolute; z-index: 2; top: calc(100% + 0.35rem); right: 0; display: grid; gap: 0.15rem;
   width: max-content; min-width: 11rem; max-width: min(20rem, 100vw - 4rem); padding: 0.4rem;
-  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink);
 }
 .panel .item {
-  display: flex; align-items: center; width: 100%; min-height: 2.5rem; padding: 0.35rem 0.65rem; border: 0; border-radius: 3px;
+  display: flex; align-items: center; width: 100%; min-height: 2.5rem; padding: 0.35rem 0.65rem; border: 0;
   background: none; color: var(--ink); font-weight: 600; line-height: 1.2; text-align: left; text-decoration: none;
 }
 .panel .item:hover:not(:disabled) { background: var(--table); }

@@ -1,18 +1,17 @@
-.progress { display: grid; gap: 1.5rem; max-width: 40rem; }
+.progress { display: grid; gap: 1.5rem 3rem; background: var(--ink); color: var(--paper); padding: clamp(1.25rem, 4vw, 2.5rem); }
+.words { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.pint { justify-self: center; --dot: 1px; }
+@media (min-width: 48rem) { .progress { grid-template-columns: auto minmax(0, 1fr); align-items: start; } .pint { --dot: 2px; position: sticky; top: 1.5rem; } }
+.progress button { border-color: var(--paper); }
+.progress button:focus-visible { outline-color: var(--paper); }
 .title { margin-top: 0.4rem; font-weight: 600; }
-.now { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 1rem; font-size: 1.15rem; }
-.coaster {
-  grid-row: span 2; width: 3.5rem; height: 3.5rem; border-radius: 50%;
-  background: conic-gradient(var(--lager) 25%, var(--cherry) 0 50%, var(--sky) 0 75%, var(--bottle) 0);
-  animation: spin 4s linear infinite;
-}
-@keyframes spin { to { transform: rotate(1turn); } }
-.elapsed { font-size: 1rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.steps li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 0.55rem; border-top: 1px solid var(--line); }
+.now { font-size: 1.15rem; }
+.elapsed { font-size: 1rem; color: var(--line); font-variant-numeric: tabular-nums; }
+.steps li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 0.55rem; border-top: 1px solid var(--ink-shade); }
 .steps li > span:first-child { min-width: 0; }
 .state { white-space: nowrap; font-weight: 600; }
-.waiting { color: var(--ink-soft); }
+.waiting { color: var(--line); }
 .waiting .state { font-weight: 400; }
-.done .state { color: var(--bottle); }
-.failed .state { color: var(--danger); }
-.writing .state, .checking .state, .findingclips .state { background: var(--sky); border-radius: 999px; padding: 0 0.6rem; }
+.done .state { color: var(--lager); }
+.failed .state { background: var(--paper); color: var(--danger); padding: 0 0.6rem; }
+.writing .state, .checking .state, .findingclips .state { background: var(--sky); color: var(--ink); padding: 0 0.6rem; }

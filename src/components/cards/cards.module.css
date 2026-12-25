@@ -1,13 +1,15 @@
 @page { size: A4 portrait; margin: 0; }
 
 .page { padding-bottom: 32px; }
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; max-width: 210mm; margin: 0 auto; padding: 24px 16px; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-basis: 100%; }
-.toolbar h1 { margin-right: auto; font-family: var(--font-display); font-weight: 400; font-size: 2rem; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; max-width: 210mm; margin: 0 auto; padding: 12px 16px 24px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-basis: 100%; min-height: 40px; margin-bottom: 48px; }
+.top a { color: var(--paper); font-weight: 600; text-underline-offset: 3px; }
+.top a:focus-visible { outline-color: var(--paper); }
+.toolbar h1 { margin-right: auto; font-family: var(--font-display); font-weight: 400; font-size: 3.25rem; line-height: 0.95; }
 .toolbar label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.toolbar input[type="number"] { width: 72px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px; background: var(--paper); }
+.toolbar input[type="number"] { width: 72px; padding: 6px 10px; border: 2px solid var(--line); background: var(--paper); }
 .toolbar input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ink); }
-.toolbar > button { padding: 10px 28px; border: 0; border-radius: 99px; background: var(--ink); color: var(--paper); font-weight: 700; }
+.toolbar > button { padding: 10px 28px; border: 0; background: var(--ink); color: var(--paper); font-weight: 700; }
 .toolbar > p { flex-basis: 100%; color: var(--ink-soft); }
 
 /* The copies are identical, so the screen previews one team's set. */
@@ -17,8 +19,8 @@
 .card { display: flex; flex-direction: column; width: 210mm; height: 297mm; margin: 0 auto 24px; padding: 10mm 12mm; overflow: hidden; background: var(--paper); line-height: 1.2; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 6mm; padding-bottom: 2mm; border-bottom: 0.8mm solid var(--ink); }
 .head h2, .quiz { font-family: var(--font-display); font-weight: 400; }
-.head h2 { flex: none; font-size: 8mm; }
-.quiz { font-size: 5mm; }
+.head h2 { flex: none; font-size: 11mm; line-height: 0.9; }
+.quiz { font-size: 7.5mm; line-height: 0.95; }
 
 .field { display: flex; align-items: flex-end; gap: 3mm; height: 10mm; font-size: 3.4mm; font-weight: 600; }
 .field::after { content: ""; flex: 1; border-bottom: 0.3mm solid var(--ink); }
@@ -35,7 +37,7 @@
 .box { width: 7.5mm; height: 7.5mm; border: 0.35mm solid var(--ink); border-radius: 1mm; }
 
 .foot { margin-top: auto; }
-.total { display: flex; align-items: center; justify-content: flex-end; gap: 3mm; margin-top: 3mm; font-family: var(--font-display); font-size: 5mm; }
+.total { display: flex; align-items: center; justify-content: flex-end; gap: 3mm; margin-top: 3mm; font-family: var(--font-display); font-size: 7mm; }
 .totalBox { width: 24mm; height: 12mm; border: 0.7mm solid var(--ink); border-radius: 2mm; }
 
 @media print {

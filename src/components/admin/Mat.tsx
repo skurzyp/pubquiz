@@ -7,7 +7,7 @@ import { useStrings } from "./Language";
 import styles from "./Mat.module.css";
 
 /** A round beer mat: the category's number in its colour, with the kind for music and film. */
-export function Mat({ index, kind, size = "medium" }: { index: number; kind: CategoryKind; size?: "small" | "medium" }) {
+export function Mat({ index, kind, size = "medium" }: { index: number; kind: CategoryKind; size?: "tiny" | "small" | "medium" | "large" }) {
   const t = useStrings();
   const mat = matFor(index);
   const label = t.kinds[kind];

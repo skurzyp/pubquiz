@@ -30,6 +30,7 @@ const en = {
   giveFeedback: "Give feedback",
   changed: "Changed",
   play: "Play",
+  more: "More",
 
   home: {
     intro: "A pub quiz written for your own friends, run from one screen while teams answer on paper.",
@@ -38,6 +39,8 @@ const en = {
     states: { generating: "Being written", review: "Needs your review", ready: "Ready to play", failed: "Didn't finish" } as Record<QuizStatus, string>,
     categories: "Categories",
     open: "Open",
+    others: "Earlier quizzes",
+    moreName: (title: string) => `More for ${title}`,
     reuse: "Use this group again",
     deleteName: (title: string) => `Delete ${title}`,
   },
@@ -174,6 +177,8 @@ const en = {
     swap: "Swap",
     edit: "Edit",
     editName: (n: number) => `Edit question ${n}`,
+    swapName: (n: number) => `Swap question ${n}`,
+    moreName: (n: number) => `More for question ${n}`,
     deleteName: (n: number) => `Delete question ${n}`,
     deleteQuestion: "Delete this question?",
     deleteConfirm: "Delete question",
@@ -258,6 +263,7 @@ const pl: UiStrings = {
   giveFeedback: "Dodaj uwagi",
   changed: "Zmienione",
   play: "Graj",
+  more: "Więcej",
 
   home: {
     intro: "Pub quiz napisany dla twoich znajomych. Prowadzisz go z jednego ekranu, a drużyny odpowiadają na papierze.",
@@ -266,6 +272,8 @@ const pl: UiStrings = {
     states: { generating: "W trakcie pisania", review: "Do sprawdzenia", ready: "Gotowy do gry", failed: "Nieukończony" },
     categories: "Kategorie",
     open: "Otwórz",
+    others: "Wcześniejsze quizy",
+    moreName: (title) => `Więcej: ${title}`,
     reuse: "Nowy quiz dla tej grupy",
     deleteName: (title) => `Usuń ${title}`,
   },
@@ -406,6 +414,8 @@ const pl: UiStrings = {
     swap: "Wymień",
     edit: "Edytuj",
     editName: (n) => `Edytuj pytanie ${n}`,
+    swapName: (n) => `Wymień pytanie ${n}`,
+    moreName: (n) => `Więcej: pytanie ${n}`,
     deleteName: (n) => `Usuń pytanie ${n}`,
     deleteQuestion: "Usunąć to pytanie?",
     deleteConfirm: "Usuń pytanie",

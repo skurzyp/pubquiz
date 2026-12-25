@@ -1,3 +1,4 @@
+import { isHosted } from "@/lib/hosting";
 import { deleteQuiz, getQuiz, updateQuiz } from "@/lib/store";
 import type { Quiz } from "@/lib/types";
 
@@ -60,9 +61,9 @@ const settled = (quiz: Quiz, message: string | null): Quiz => ({
 const STOPPED = "You stopped it.";
 const INTERRUPTED = "The agent was interrupted before it finished (the app restarted). Start it again.";
 
-/** A quiz left "generating" with no job here was cut off by a restart. */
+/** A quiz left "generating" with no job here was cut off by a restart. Except on Vercel: there the job runs on the owner's computer. */
 export async function recover(quiz: Quiz): Promise<Quiz> {
-  if (quiz.status !== "generating" || isRunning(quiz.id)) return quiz;
+  if (quiz.status !== "generating" || isRunning(quiz.id) || isHosted()) return quiz;
   const updated = await updateQuiz(quiz.id, (q) => (q.status === "generating" && !isRunning(q.id) ? settled(q, INTERRUPTED) : q));
   return updated ?? quiz;
 }

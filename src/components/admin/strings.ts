@@ -45,6 +45,13 @@ const en = {
     deleteName: (title: string) => `Delete ${title}`,
   },
 
+  login: {
+    title: "Log in",
+    password: "Password",
+    submit: "Log in",
+    notSet: "Nobody can log in yet. Set QUIZ_PASSWORD in the Vercel project’s environment variables, then deploy again.",
+  },
+
   setup: {
     filledFrom: (title: string) => `Filled in from “${title}”. Change what you like.`,
     intro: "Describe the people and the evening. You check every question before anyone plays.",
@@ -304,6 +311,13 @@ const pl: UiStrings = {
     moreName: (title) => `Więcej: ${title}`,
     reuse: "Nowy quiz dla tej grupy",
     deleteName: (title) => `Usuń ${title}`,
+  },
+
+  login: {
+    title: "Logowanie",
+    password: "Hasło",
+    submit: "Zaloguj się",
+    notSet: "Nikt nie może się jeszcze zalogować. Ustaw QUIZ_PASSWORD w zmiennych środowiskowych projektu na Vercelu i wdróż aplikację ponownie.",
   },
 
   setup: {

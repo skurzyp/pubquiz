@@ -11,13 +11,14 @@ const sources = ["src/app/api", "src/lib", "src/components/admin"].flatMap((dir)
 // Plain sentences only; the ones with values in them are covered below.
 const CALLS = [
   /(?:failure\(\d+,|new Error\(|new ClaudeUnavailable\(|startProgress\(job,|showSteps\(job,|markGenerating\(id,|refusal =|message:)\s*"([^"]+)"/g,
-  /const (?:STOPPED|INTERRUPTED|QUIZ_CHANGED|TOO_MANY_POINTS|TOO_MANY_TEAMS) = "([^"]+)"/g,
+  /const (?:STOPPED|INTERRUPTED|QUIZ_CHANGED|TOO_MANY_POINTS|TOO_MANY_TEAMS|ONLY_AT_HOME) = "([^"]+)"/g,
 ];
 // Bugs rather than messages for the host.
 const INTERNAL = ["Quiz disappeared", "Invalid quiz id"];
+const internal = (sentence: string) => INTERNAL.includes(sentence) || sentence.startsWith("There is nowhere to keep quizzes");
 
 describe("polishMessage", () => {
-  const sentences = [...new Set(sources.flatMap((s) => CALLS.flatMap((call) => [...s.matchAll(call)].map((m) => m[1]))))].filter((s) => !INTERNAL.includes(s));
+  const sentences = [...new Set(sources.flatMap((s) => CALLS.flatMap((call) => [...s.matchAll(call)].map((m) => m[1]))))].filter((s) => !internal(s));
 
   it("finds the server's messages", () => expect(sentences.length).toBeGreaterThan(20));
   it.each(sentences)("translates: %s", (sentence) => expect(polishMessage(sentence)).not.toBe(sentence));

@@ -19,8 +19,8 @@ export async function PATCH(request: Request, { params }: Context) {
   let refusal = "";
   const quiz = await updateQuiz(id, (q) => {
     const scores = applyScores(q.categories, q.scores, patch.data);
+    refusal = typeof scores === "string" ? scores : "";
     if (typeof scores !== "string") return { ...q, scores };
-    refusal = scores;
     return q;
   });
   if (!quiz) return notFound();

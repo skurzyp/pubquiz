@@ -1,6 +1,7 @@
 import { createDraft } from "@/lib/engine/actions";
-import { failure } from "@/lib/engine/http";
+import { failure, onlyAtHome } from "@/lib/engine/http";
 import { recover } from "@/lib/engine/jobs";
+import { isHosted } from "@/lib/hosting";
 import { listQuizzes, summarise } from "@/lib/store";
 import { SetupSchema } from "@/lib/types";
 
@@ -13,6 +14,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (isHosted()) return onlyAtHome();
   const setup = SetupSchema.safeParse(await request.json().catch(() => null));
   if (!setup.success) {
     const { path, message } = setup.error.issues[0];

@@ -1,10 +1,12 @@
 import { retryDraft } from "@/lib/engine/actions";
-import { busy, failure, notFound, type Context } from "@/lib/engine/http";
+import { busy, failure, notFound, onlyAtHome, type Context } from "@/lib/engine/http";
 import { loadQuiz } from "@/lib/engine/jobs";
+import { isHosted } from "@/lib/hosting";
 
 export const runtime = "nodejs";
 
 export async function POST(_: Request, { params }: Context) {
+  if (isHosted()) return onlyAtHome();
   const { id } = await params;
   const quiz = await loadQuiz(id);
   if (!quiz) return notFound();

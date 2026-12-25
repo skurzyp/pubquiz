@@ -44,13 +44,16 @@ The PL/ENG switch in the corner changes the app around the quiz and is remembere
 | `QUIZ_WRITER_MODEL` | `claude-opus-5-6` |
 | `QUIZ_CHECKER_MODEL` | `claude-sonnet-5-6` |
 | `QUIZ_DATA_DIR` | `./data/quizzes` |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | none: quizzes are files in `QUIZ_DATA_DIR` |
+| `QUIZ_PASSWORD` | none: open to anyone who can reach the app, except on Vercel |
 
 ## How it is put together
 
 - `src/lib/types.ts`: the shape of a quiz, shared by everything.
 - `src/lib/deck.ts`: the running order of the slides, as pure functions.
 - `src/lib/scores.ts`: who is ahead after each round, as pure functions.
-- `src/lib/store.ts`: quizzes as JSON files. The only module that knows where they live.
+- `src/lib/store.ts`: reading and changing quizzes. `shelf.ts` next to it is the only module that knows where they live: files or a database.
+- `src/proxy.ts`: asks for the password, if there is one, before every page and API route.
 - `src/lib/engine/`: plan, write, fact-check with web search, find clips, revise.
 - `src/components/admin`, `play`, `cards`: the three faces of the app.
 - `src/components/motion`: all animation, with anime.js. It stays still for people who ask for reduced motion.
@@ -58,8 +61,15 @@ The PL/ENG switch in the corner changes the app around the quiz and is remembere
 
 Checks: `npm test`, `npm run typecheck`, `npm run build`.
 
-## Before hosting it on Vercel
+## Playing from Vercel
 
-- Keep writing quizzes on your own computer and host only the playing. The engine starts a local Claude Code process and works for minutes in the background, which doesn't suit serverless functions, and a personal subscription may not power an app offered to other people.
-- Reimplement `src/lib/store.ts` on hosted storage, such as Vercel Blob.
-- Add a login: at the moment anyone who can open the app can see the answers and change quizzes.
+Write quizzes on your own computer and play them from anywhere. The agent stays at home: it needs your Claude login and works for minutes in the background, and a personal subscription may not power an app offered to other people. On Vercel you can edit by hand, print, play and enter points.
+
+1. Import the repository as a Vercel project.
+2. Under *Storage*, connect an **Upstash Redis** database. It sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+3. Under *Environment Variables*, set `QUIZ_PASSWORD`. Make it long: there is no limit on guesses. Without it, nobody gets in.
+4. Deploy.
+5. Put the same two `KV_` values into `.env.local` on your computer. From then on the app at home keeps quizzes in the same database, so a new quiz is on Vercel right away.
+6. `npm run upload` copies the quizzes you already had in `data/quizzes`. Those already in the database stay as they are.
+
+Not Vercel Blob: an open points panel asks for the points every second, which would use up a month of its free plan in one evening.

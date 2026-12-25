@@ -19,6 +19,7 @@ export async function PATCH(request: Request, { params }: Context) {
   let refusal = "";
   const { title, ...content } = patch.data;
   const quiz = await updateQuiz(id, (q) => {
+    refusal = "";
     // The agent owns the content while it works; an edit now would be overwritten.
     if (q.status === "generating") refusal = "Wait until the agent has finished, then edit.";
     else if (content.status && !(content.categories ?? q.categories).length) refusal = "There is no quiz here yet. Try generating it again.";

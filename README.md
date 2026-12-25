@@ -21,7 +21,15 @@ Questions are written with your local Claude login. `ANTHROPIC_API_KEY` is ignor
 3. **Watch the film clips.** The app checks that a video exists, not what happens in it.
 4. **Mark as ready**, print the answer cards, press Play.
 
-Every three categories, teams swap cards and mark each other's while the answers appear one click at a time. Scores are read out loud; the app doesn't track them. A closest-number tiebreaker comes last.
+Every three categories, teams swap cards and mark each other's while the answers appear one click at a time. Then the results come up. A closest-number tiebreaker comes last.
+
+## Points
+
+The host types them into the **points panel**, a window of its own that players don't see. Open it from the quiz page, from the button on the slide after each round, or with **R** during the game, and move it to your own screen. Enter the teams once, then each team's points per category after every round: one right answer is one point.
+
+When you send a round, the results slide races from the old standings to the new ones. You can send it early, while the answers are still being marked, and it waits for the slide. Sending corrected points moves the board again. The panel turns to the round being played by itself, as long as it is open in the same browser as the slides.
+
+Open the panel before switching to full screen: some browsers leave full screen when a new window opens. After a rehearsal, *Clear all points* starts afresh with the same teams.
 
 Music and film clips are streamed, so the screen needs internet.
 
@@ -41,6 +49,7 @@ The PL/ENG switch in the corner changes the app around the quiz and is remembere
 
 - `src/lib/types.ts`: the shape of a quiz, shared by everything.
 - `src/lib/deck.ts`: the running order of the slides, as pure functions.
+- `src/lib/scores.ts`: who is ahead after each round, as pure functions.
 - `src/lib/store.ts`: quizzes as JSON files. The only module that knows where they live.
 - `src/lib/engine/`: plan, write, fact-check with web search, find clips, revise.
 - `src/components/admin`, `play`, `cards`: the three faces of the app.

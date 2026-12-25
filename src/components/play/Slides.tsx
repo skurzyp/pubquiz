@@ -3,12 +3,15 @@ import { Pint } from "@/components/admin/Pint";
 import { rollMat } from "@/components/motion/motion";
 import { useReveal } from "@/components/motion/useReveal";
 import type { Slide } from "@/lib/deck";
+import { ScoresLink } from "@/components/ScoresLink";
 import { matFor } from "@/lib/mats";
-import type { Category, Question, Quiz } from "@/lib/types";
+import { isScored } from "@/lib/scores";
+import type { Category, Question, Quiz, Scores } from "@/lib/types";
 import { Fit } from "./Fit";
 import { Icon, type IconName } from "./Icon";
 import { lengthOf, type Length } from "./length";
 import { AudioClip, Clip } from "./Media";
+import { Standings } from "./Standings";
 import { listOf, tie, type Strings } from "./strings";
 import styles from "./slides.module.css";
 
@@ -186,7 +189,7 @@ function Reveal({ step, children }: { step: number; children: ReactNode }) {
   );
 }
 
-export function SlideView({ slide, step, quiz, t }: { slide: Slide; step: number; quiz: Quiz; t: Strings }) {
+export function SlideView({ slide, step, quiz, scores, t }: { slide: Slide; step: number; quiz: Quiz; scores: Scores; t: Strings }) {
   const { language, title } = quiz.setup;
   const count = quiz.categories.length;
 
@@ -230,6 +233,12 @@ export function SlideView({ slide, step, quiz, t }: { slide: Slide; step: number
     case "answers":
       return <Answers slide={slide} step={step} count={count} t={t} />;
     case "scores":
+      if (isScored(slide.categories, scores))
+        return (
+          <Frame colours={INK} layout="">
+            <Standings categories={quiz.categories} scores={scores} round={slide.round} isLast={slide.isLast} hasTiebreaker={quiz.tiebreaker !== null} t={t} />
+          </Frame>
+        );
       return (
         <Notice
           colours={INK}
@@ -238,7 +247,8 @@ export function SlideView({ slide, step, quiz, t }: { slide: Slide; step: number
           foot={t.round(slide.round)}
           mat={<span className={styles.matNumber}>{slide.round}</span>}
         >
-          <p className={styles.sub}>{t.scores}</p>
+          <p className={styles.sub}>{tie(t.scores)}</p>
+          <ScoresLink quizId={quiz.id} className={styles.enterScores}>{t.enterScores}</ScoresLink>
           <p className={styles.detail}>{slide.isLast ? t.finale : t.break(slide.round + 1)}</p>
         </Notice>
       );

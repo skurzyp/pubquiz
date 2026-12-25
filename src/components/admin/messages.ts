@@ -25,6 +25,8 @@ const EXACT: Record<string, string> = {
   "Those changes couldn't be read. Reload the page and try again.": "Nie udało się odczytać tych zmian. Odśwież stronę i spróbuj ponownie.",
   "Say what you'd like changed first.": "Najpierw napisz, co zmienić.",
   "The quiz has changed since you opened it. Reload the page and try again.": "Quiz zmienił się od czasu otwarcia strony. Odśwież ją i spróbuj ponownie.",
+  "A team can't have more points than there are questions.": "Drużyna nie może mieć więcej punktów, niż jest pytań.",
+  "Those scores couldn't be read. Reload the page and try again.": "Nie udało się odczytać tych punktów. Odśwież stronę i spróbuj ponownie.",
   "There's nothing to undo.": "Nie ma czego cofać.",
   "The clip has to end after it starts.": "Koniec nagrania musi być po początku.",
   "That doesn't look like a YouTube video link.": "To nie wygląda na link do filmu na YouTube.",

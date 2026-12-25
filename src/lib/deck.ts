@@ -14,7 +14,7 @@ export type Slide =
   | { type: "swap"; round: number; categories: Category[] }
   /** steps = number of questions; at step n the first n answers are visible. */
   | { type: "answers"; round: number; categoryIndex: number; category: Category; steps: number }
-  | { type: "scores"; round: number; isLast: boolean }
+  | { type: "scores"; round: number; categories: Category[]; isLast: boolean }
   | { type: "tiebreaker"; tiebreaker: Tiebreaker }
   /** steps = 1: the answer appears on click. */
   | { type: "tiebreaker-answer"; tiebreaker: Tiebreaker; steps: 1 }
@@ -24,6 +24,9 @@ export interface Position {
   slide: number;
   step: number;
 }
+
+/** Where the presenter remembers its position in this browser. The scores panel follows it there. */
+export const positionKey = (quizId: string) => `pubquiz:position:${quizId}`;
 
 export function roundsOf<T>(categories: T[]): T[][] {
   const rounds: T[][] = [];
@@ -52,7 +55,7 @@ export function buildDeck(quiz: QuizContent): Slide[] {
     categories.forEach((category, i) =>
       slides.push({ type: "answers", round, categoryIndex: indexOf(i), category, steps: category.questions.length }),
     );
-    slides.push({ type: "scores", round, isLast: round === rounds.length });
+    slides.push({ type: "scores", round, categories, isLast: round === rounds.length });
   });
 
   if (quiz.tiebreaker) {

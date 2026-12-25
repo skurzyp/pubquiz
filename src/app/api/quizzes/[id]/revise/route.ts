@@ -1,14 +1,12 @@
 import { reviseQuiz } from "@/lib/engine/actions";
-import { busy, failure, notFound, onlyAtHome, type Context } from "@/lib/engine/http";
+import { atHomeOnly, busy, failure, notFound, type Context } from "@/lib/engine/http";
 import { loadQuiz } from "@/lib/engine/jobs";
 import { isEmpty, refersToMissing } from "@/lib/engine/revise";
-import { isHosted } from "@/lib/hosting";
 import { RevisionSchema } from "@/lib/types";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request, { params }: Context) {
-  if (isHosted()) return onlyAtHome();
+export const POST = atHomeOnly(async (request: Request, { params }: Context) => {
   const { id } = await params;
   const revision = RevisionSchema.safeParse(await request.json().catch(() => null));
   if (!revision.success) return failure(400, "Those changes couldn't be read. Reload the page and try again.");
@@ -22,4 +20,4 @@ export async function POST(request: Request, { params }: Context) {
 
   const started = await reviseQuiz(id, revision.data);
   return started ? Response.json(started, { status: 202 }) : busy();
-}
+});

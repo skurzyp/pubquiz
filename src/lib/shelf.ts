@@ -47,8 +47,11 @@ const files: Shelf = {
 
 /** The one hash that holds all quizzes. scripts/upload-quizzes.mjs writes to it as well. */
 const KEY = "quizzes";
+/** The client sends a command again when the answer got lost. Then the new text is already there, and that is a success. */
 const REPLACE = `
-if redis.call("HGET", KEYS[1], ARGV[1]) ~= ARGV[2] then return 0 end
+local saved = redis.call("HGET", KEYS[1], ARGV[1])
+if saved == ARGV[3] then return 1 end
+if saved ~= ARGV[2] then return 0 end
 redis.call("HSET", KEYS[1], ARGV[1], ARGV[3])
 return 1`;
 

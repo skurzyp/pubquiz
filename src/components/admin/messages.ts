@@ -30,6 +30,7 @@ const EXACT: Record<string, string> = {
   "Those scores couldn't be read. Reload the page and try again.": "Nie udało się odczytać tych punktów. Odśwież stronę i spróbuj ponownie.",
   "There's nothing to undo.": "Nie ma czego cofać.",
   "That's not the password.": "To nie jest właściwe hasło.",
+  "This quiz was changed somewhere else in the meantime, so your change wasn't saved. You now see the newer version. Make your change again.": "Ktoś w międzyczasie zmienił ten quiz w innym miejscu, więc twoja zmiana nie została zapisana. Widzisz teraz nowszą wersję. Wprowadź zmianę jeszcze raz.",
   "You're logged out. Reload the page to log in again.": "Sesja wygasła. Odśwież stronę, żeby zalogować się ponownie.",
   "The clip has to end after it starts.": "Koniec nagrania musi być po początku.",
   "That doesn't look like a YouTube video link.": "To nie wygląda na link do filmu na YouTube.",

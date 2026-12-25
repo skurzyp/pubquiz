@@ -19,7 +19,7 @@ export default async function NewQuiz({ searchParams }: { searchParams: Promise<
       <main className={ui.page}>
         <TopBar />
         <h1>{t.newQuiz}</h1>
-        <p className={ui.notice} style={{ marginTop: "1.5rem" }}>{t.message(ONLY_AT_HOME)}</p>
+        <p className={ui.notice}>{t.message(ONLY_AT_HOME)}</p>
       </main>
     );
   const { from } = await searchParams;

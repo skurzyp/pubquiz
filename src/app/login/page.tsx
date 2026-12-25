@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className={ui.page}>
       <TopBar back={false} />
       <h1>{t.title}</h1>
-      {session() ? <LoginForm to={path} /> : <p className={ui.warning} style={{ marginTop: "1.5rem" }}>{t.notSet}</p>}
+      {session() ? <LoginForm to={path} /> : <p className={ui.warning}>{t.notSet}</p>}
     </main>
   );
 }

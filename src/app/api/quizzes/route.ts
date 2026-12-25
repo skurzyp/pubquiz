@@ -1,7 +1,6 @@
 import { createDraft } from "@/lib/engine/actions";
-import { failure, onlyAtHome } from "@/lib/engine/http";
+import { atHomeOnly, failure } from "@/lib/engine/http";
 import { recover } from "@/lib/engine/jobs";
-import { isHosted } from "@/lib/hosting";
 import { listQuizzes, summarise } from "@/lib/store";
 import { SetupSchema } from "@/lib/types";
 
@@ -13,8 +12,7 @@ export async function GET() {
   return Response.json(quizzes.map(summarise));
 }
 
-export async function POST(request: Request) {
-  if (isHosted()) return onlyAtHome();
+export const POST = atHomeOnly(async (request: Request) => {
   const setup = SetupSchema.safeParse(await request.json().catch(() => null));
   if (!setup.success) {
     const { path, message } = setup.error.issues[0];
@@ -22,4 +20,4 @@ export async function POST(request: Request) {
   }
   const { id } = await createDraft(setup.data);
   return Response.json({ id }, { status: 201 });
-}
+});

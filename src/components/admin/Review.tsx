@@ -14,6 +14,7 @@ import { compare } from "./changes";
 import { ConfirmButton } from "./ConfirmButton";
 import { Field } from "./Field";
 import { FoldButton, FoldedSummary } from "./Fold";
+import { useHosted } from "./Hosted";
 import { InlineForm } from "./InlineForm";
 import { useStrings } from "./Language";
 import type { Save } from "./QuizScreen";
@@ -32,6 +33,7 @@ export function Review({ quiz, save, act, busy, error }: {
 }) {
   const strings = useStrings();
   const t = strings.review;
+  const hosted = useHosted();
   const asks = useAsks(quiz.id, quiz.categories);
   const changes = compare(quiz.previous);
   const [renaming, setRenaming] = useState(false);
@@ -179,19 +181,21 @@ export function Review({ quiz, save, act, busy, error }: {
 
       {quiz.tiebreaker && <Tiebreaker tiebreaker={quiz.tiebreaker} lang={lang} save={save} change={changes.tiebreaker(quiz.tiebreaker)} />}
 
-      <section className={`${ui.sheet} ${styles.overall}`}>
-        <h2>{t.overall}</h2>
-        <Field
-          label={t.overallLabel}
-          hint={t.overallHint}
-          multiline
-          rows={3}
-          maxLength={2000}
-          value={asks.asks.overall}
-          onValue={asks.setOverall}
-          placeholder={t.overallExample}
-        />
-      </section>
+      {!hosted && (
+        <section className={`${ui.sheet} ${styles.overall}`}>
+          <h2>{t.overall}</h2>
+          <Field
+            label={t.overallLabel}
+            hint={t.overallHint}
+            multiline
+            rows={3}
+            maxLength={2000}
+            value={asks.asks.overall}
+            onValue={asks.setOverall}
+            placeholder={t.overallExample}
+          />
+        </section>
+      )}
 
       {asks.count > 0 && (
         <div ref={printUp} className={styles.bar} role="region" aria-label={t.requests}>

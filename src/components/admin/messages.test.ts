@@ -15,10 +15,10 @@ const CALLS = [
 ];
 // Bugs rather than messages for the host.
 const INTERNAL = ["Quiz disappeared", "Invalid quiz id"];
-const internal = (sentence: string) => INTERNAL.includes(sentence) || sentence.startsWith("There is nowhere to keep quizzes");
+const isInternal = (sentence: string) => INTERNAL.includes(sentence) || sentence.startsWith("There is nowhere to keep quizzes");
 
 describe("polishMessage", () => {
-  const sentences = [...new Set(sources.flatMap((s) => CALLS.flatMap((call) => [...s.matchAll(call)].map((m) => m[1]))))].filter((s) => !internal(s));
+  const sentences = [...new Set(sources.flatMap((s) => CALLS.flatMap((call) => [...s.matchAll(call)].map((m) => m[1]))))].filter((s) => !isInternal(s));
 
   it("finds the server's messages", () => expect(sentences.length).toBeGreaterThan(20));
   it.each(sentences)("translates: %s", (sentence) => expect(polishMessage(sentence)).not.toBe(sentence));

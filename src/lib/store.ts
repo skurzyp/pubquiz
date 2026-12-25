@@ -5,7 +5,7 @@ import type { Quiz, QuizSummary } from "./types";
 /** Quizzes by id. Where they are kept is up to the shelf. */
 const VALID_ID = /^[a-z0-9-]{1,64}$/;
 const parse = (text: string) => JSON.parse(text) as Quiz;
-const print = (quiz: Quiz) => JSON.stringify(quiz, null, 2);
+const serialize = (quiz: Quiz) => JSON.stringify(quiz, null, 2);
 
 // Survives dev-server module reloads, which would otherwise lose the queue.
 const shared = globalThis as typeof globalThis & { __quizLocks?: Map<string, Promise<unknown>> };
@@ -28,12 +28,12 @@ export async function getQuiz(id: string): Promise<Quiz | null> {
 
 export async function createQuiz(quiz: Quiz): Promise<void> {
   if (!VALID_ID.test(quiz.id)) throw new Error("Invalid quiz id");
-  await serialised(quiz.id, () => shelf().write(quiz.id, print(quiz)));
+  await serialised(quiz.id, () => shelf().write(quiz.id, serialize(quiz)));
 }
 
 /**
  * Applies a change to the latest saved version. Returns null when the quiz no longer exists.
- * `change` runs again when another server saved in the meantime, so it must not build on its earlier run.
+ * `change` returns the same object to leave it as it is, and runs again when another server saved in the meantime, so it must not build on its earlier run.
  */
 export async function updateQuiz(id: string, change: (quiz: Quiz) => Quiz): Promise<Quiz | null> {
   if (!VALID_ID.test(id)) return null;
@@ -41,8 +41,11 @@ export async function updateQuiz(id: string, change: (quiz: Quiz) => Quiz): Prom
     for (;;) {
       const before = await shelf().read(id);
       if (before === null) return null;
-      const updated = { ...change(parse(before)), id, updatedAt: new Date().toISOString() };
-      if (await shelf().replace(id, before, print(updated))) return updated;
+      const current = parse(before);
+      const changed = change(current);
+      if (changed === current) return current;
+      const updated = { ...changed, id, updatedAt: new Date().toISOString() };
+      if (await shelf().replace(id, before, serialize(updated))) return updated;
     }
   });
 }

@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { loggedOut } from "@/lib/engine/http";
 import { mayEnter, SESSION_COOKIE } from "@/lib/password";
 
+// The only check there is, on purpose: whoever knows the one password may do everything, and it covers every page and
+// API route by default. A server function would need a check of its own.
 const PUBLIC = ["/login", "/api/login"];
 
 export function proxy(request: NextRequest) {

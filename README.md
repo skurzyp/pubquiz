@@ -52,8 +52,9 @@ The PL/ENG switch in the corner changes the app around the quiz and is remembere
 - `src/lib/types.ts`: the shape of a quiz, shared by everything.
 - `src/lib/deck.ts`: the running order of the slides, as pure functions.
 - `src/lib/scores.ts`: who is ahead after each round, as pure functions.
-- `src/lib/store.ts`: reading and changing quizzes. `shelf.ts` next to it is the only module that knows where they live: files or a database.
-- `src/proxy.ts`: asks for the password, if there is one, before every page and API route.
+- `src/lib/store.ts`: reading and changing quizzes. `shelf.ts` next to it is the only module that knows where they live: files or a database. (`scripts/upload-quizzes.mjs`, which copies one into the other, has to match it.)
+- `src/proxy.ts`: asks for the password, if there is one, before every page and API route. The rules are in `src/lib/password.ts`.
+- `src/lib/hosting.ts`: whether this is the app on Vercel, where the agent can't work.
 - `src/lib/engine/`: plan, write, fact-check with web search, find clips, revise.
 - `src/components/admin`, `play`, `cards`: the three faces of the app.
 - `src/components/motion`: all animation, with anime.js. It stays still for people who ask for reduced motion.

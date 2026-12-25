@@ -40,3 +40,4 @@ textarea.input { resize: vertical; field-sizing: content; min-height: 4.5rem; }
 .notice { border-color: var(--ink); background: var(--paper); }
 .error { border-color: var(--danger); background: var(--paper); color: var(--danger); font-weight: 600; }
 .warning { border-color: var(--ink); background: var(--lager); color: var(--ink); }
+.page > h1 + .notice, .page > h1 + .warning { margin-top: 1.5rem; }

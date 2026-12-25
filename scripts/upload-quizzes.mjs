@@ -13,7 +13,8 @@ if (!url || !token) {
 
 const redis = new Redis({ url, token });
 for (const name of (await readdir(dir)).filter((file) => file.endsWith(".json"))) {
-  const quiz = JSON.parse(await readFile(path.join(dir, name), "utf8"));
-  const added = await redis.hsetnx(KEY, quiz.id, JSON.stringify(quiz));
+  const text = await readFile(path.join(dir, name), "utf8");
+  const quiz = JSON.parse(text);
+  const added = await redis.hsetnx(KEY, quiz.id, text);
   console.log(`${added ? "Uploaded" : "Already there"}: ${quiz.setup.title}`);
 }

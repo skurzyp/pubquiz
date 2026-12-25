@@ -16,9 +16,13 @@ vi.mock("@upstash/redis", () => ({
     hset = async (_: string, fields: Record<string, string>) => void Object.entries(fields).forEach(([id, text]) => database.set(id, text));
     hdel = async (_: string, id: string) => void database.delete(id);
     eval = async (_: string, __: string[], [id, before, after]: string[]) => {
-      if (database.get(id) !== before) return 0;
-      database.set(id, after);
-      return 1;
+      // Sent twice, as the real client does when the first answer gets lost.
+      for (let sent = 0; sent < 2; sent++) {
+        const saved = database.get(id);
+        if (sent === 1) return saved === after ? 1 : 0;
+        if (saved !== before) return 0;
+        database.set(id, after);
+      }
     };
   },
 }));
@@ -60,6 +64,12 @@ describe.each([["files", () => {}], ["a database", useDatabase]])("quizzes in %s
     await createQuiz(quiz("one"));
     await Promise.all(Array.from({ length: 10 }, () => updateQuiz("one", nextPass)));
     expect(await getQuiz("one")).toMatchObject({ pass: 10 });
+  });
+
+  it("aren't written when nothing changes", async () => {
+    await createQuiz(quiz("one"));
+    expect(await updateQuiz("one", (q) => q)).toEqual(quiz("one"));
+    expect(await getQuiz("one")).toEqual(quiz("one"));
   });
 
   it("refuse ids that could lead elsewhere", async () => {

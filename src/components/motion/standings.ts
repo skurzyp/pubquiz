@@ -3,10 +3,12 @@ import { animate, createTimeline, steps } from "animejs";
 import type { Row } from "@/lib/scores";
 import { play, printAcross, reducedMotion, toss } from "./motion";
 
+const keyOf = (category: number) => `c${category}`;
+
 /** What is painted for one team at one moment. Fractions are fine: they are teams and bars on their way. */
 interface Pose {
   place: number;
-  /** By category. An object, because anime.js takes an array for a list of targets. */
+  /** By keyOf(category). An object, because anime.js takes an array for a list of targets. */
   points: Record<string, number>;
   rank: number;
   /** How far the strip has been printed, and how far it is raised over the ones it overtakes. */
@@ -20,7 +22,7 @@ const poseOf = (rows: Row[], id: string, categories: number): Pose => {
   return {
     // A team added since then comes in from the bottom.
     place: row ? place : rows.length,
-    points: Object.fromEntries(Array.from({ length: categories }, (_, i) => [`c${i}`, row?.points[i] ?? 0])),
+    points: Object.fromEntries(Array.from({ length: categories }, (_, i) => [keyOf(i), row?.points[i] ?? 0])),
     rank: row?.rank ?? 0,
     printed: 1,
     lift: 0,
@@ -37,7 +39,7 @@ function paint(strip: HTMLElement, pose: Pose) {
   strip.querySelector("[data-rank]")!.textContent = pose.rank ? String(pose.rank) : "";
   strip.querySelector("[data-total]")!.textContent = String(Math.round(Object.values(pose.points).reduce((a, b) => a + b, 0)));
   strip.querySelectorAll<HTMLElement>("[data-points]").forEach((bar, i) => {
-    const points = pose.points[`c${i}`];
+    const points = pose.points[keyOf(i)];
     bar.style.setProperty("--points", String(points));
     bar.textContent = points >= 0.5 ? String(Math.round(points)) : "";
   });
@@ -62,7 +64,9 @@ export function race(board: HTMLElement, from: Row[], to: Row[], { arriving, las
     headline.style.visibility = "";
     onSettled();
   };
-  if (reducedMotion()) return void settle();
+  // A later round sent in, or a team renamed, while this one is on screen: nothing here moves.
+  const same = teams.every(({ now, then }) => JSON.stringify(now) === JSON.stringify(then));
+  if (reducedMotion() || (same && !arriving)) return void settle();
 
   const cleanups: ((() => void) | undefined)[] = [];
   headline.style.visibility = "hidden";
@@ -87,7 +91,7 @@ export function race(board: HTMLElement, from: Row[], to: Row[], { arriving, las
   // The lowest team first, so that the eye ends on the leader.
   const upwards = [...teams].sort((a, b) => b.now.place - a.now.place);
   for (let c = 0; c < categories; c++) {
-    const key = `c${c}`;
+    const key = keyOf(c);
     const scoring = upwards.filter(({ now, then }) => now.points[key] !== then.points[key]);
     if (!scoring.length) continue;
     const name = board.querySelector(`[data-legend="${c}"]`);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyScores, boardAfter, isScored } from "./scores";
-import type { Category, Scores } from "./types";
+import { applyScores, boardAfter, isScored, QUIZ_CHANGED, TOO_MANY_POINTS, TOO_MANY_TEAMS } from "./scores";
+import { MAX_TEAMS, type Category, type Scores } from "./types";
 
 const category = (n: number, questions = 5): Category => ({
   id: `c${n}`, kind: "text", title: `C${n}`, blurb: "",
@@ -57,21 +57,35 @@ describe("isScored", () => {
 describe("applyScores", () => {
   const before = scores({ a: 1, b: 1, c: 1 });
 
-  it("replaces the points of the categories sent and keeps the others", () => {
-    const after = applyScores(categories, before, { points: { c2: { a: 5, b: 0, c: 2 } } });
-    expect(after).toEqual({ teams, points: { c1: { a: 1, b: 1, c: 1 }, c2: { a: 5, b: 0, c: 2 } } });
+  it("changes only the points sent, so that two open panels don't undo each other", () => {
+    const after = applyScores(categories, before, { points: { c1: { b: 4 }, c2: { a: 5, b: 0, c: 2 } } });
+    expect(after).toEqual({ teams, points: { c1: { a: 1, b: 4, c: 1 }, c2: { a: 5, b: 0, c: 2 } } });
   });
 
-  it("changes teams without touching points, and clears points without touching teams", () => {
-    const renamed = [{ id: "a", name: "Asy" }];
-    expect(applyScores(categories, before, { teams: renamed })).toEqual({ teams: renamed, points: before.points });
+  it("adds and renames one team, leaving the others alone", () => {
+    const owls = { id: "d", name: "Owls" };
+    expect(applyScores(categories, before, { team: owls })).toEqual({ teams: [...teams, owls], points: before.points });
+    expect(applyScores(categories, before, { team: { id: "b", name: "Bees" } })).toEqual({ teams: [teams[0], { id: "b", name: "Bees" }, teams[2]], points: before.points });
+    expect(applyScores(categories, undefined, { team: owls })).toEqual({ teams: [owls], points: {} });
+  });
+
+  it("removes a team with its points, and forgets a round once nobody who played it is left", () => {
+    const without = applyScores(categories, before, { removeTeam: "a" }) as Scores;
+    expect(without).toEqual({ teams: teams.slice(1), points: { c1: { b: 1, c: 1 } } });
+    const rehearsal = applyScores(categories, scores({ a: 1 }, { a: 1 }, { a: 1 }), { removeTeam: "a" }) as Scores;
+    expect(isScored(categories.slice(0, 3), rehearsal)).toBe(false);
+  });
+
+  it("clears points without touching teams", () => {
     expect(applyScores(categories, before, { clear: true })).toEqual({ teams, points: {} });
-    expect(applyScores(categories, undefined, { teams })).toEqual({ teams, points: {} });
   });
 
-  it("refuses more points than questions, and categories or teams that are gone", () => {
-    expect(applyScores(categories, before, { points: { c1: { a: 6 } } })).toMatch(/more points/);
-    expect(applyScores(categories, before, { points: { gone: { a: 1 } } })).toMatch(/has changed/);
-    expect(applyScores(categories, before, { points: { c1: { gone: 1 } } })).toMatch(/has changed/);
+  it("refuses more points than questions, more teams than fit, and categories or teams that are gone", () => {
+    expect(applyScores(categories, before, { points: { c1: { a: 6 } } })).toBe(TOO_MANY_POINTS);
+    expect(applyScores(categories, before, { points: { gone: { a: 1 } } })).toBe(QUIZ_CHANGED);
+    expect(applyScores(categories, before, { points: { c1: { gone: 1 } } })).toBe(QUIZ_CHANGED);
+    const full = { teams: Array.from({ length: MAX_TEAMS }, (_, i) => ({ id: `t${i}`, name: "T" })), points: {} };
+    expect(applyScores(categories, full, { team: { id: "new", name: "N" } })).toBe(TOO_MANY_TEAMS);
+    expect(applyScores(categories, full, { team: { id: "t1", name: "N" } })).toMatchObject({ teams: { length: MAX_TEAMS } });
   });
 });

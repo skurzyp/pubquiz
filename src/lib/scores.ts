@@ -1,9 +1,14 @@
 import { roundsOf } from "./deck";
-import type { Category, Scores, ScoresPatch, Team } from "./types";
+import { MAX_TEAMS, type Category, type Scores, type ScoresPatch, type Team } from "./types";
 
 /** Teams, points and who is ahead, as pure functions. One right answer is one point. */
 
 export const NO_SCORES: Scores = { teams: [], points: {} };
+
+// Shown to the organiser, translated in messages.ts.
+export const QUIZ_CHANGED = "The quiz has changed since you opened it. Reload the page and try again.";
+export const TOO_MANY_POINTS = "A team can't have more points than there are questions.";
+export const TOO_MANY_TEAMS = "There is no room for another team on the results slide.";
 
 /** One team's line on the board. */
 export interface Row {
@@ -34,13 +39,22 @@ export function boardAfter(categories: { id: string }[], scores: Scores, rounds:
   return rows;
 }
 
-/** The scores after a change from the panel, or the reason it can't be made. */
-export function applyScores(categories: Category[], before: Scores = NO_SCORES, patch: ScoresPatch): Scores | string {
-  const teams = patch.teams ?? before.teams;
-  for (const [categoryId, points] of Object.entries(patch.points ?? {})) {
+/** The scores after a change from a panel, or the reason it can't be made. Another panel may have changed them meanwhile. */
+export function applyScores(categories: Category[], before: Scores = NO_SCORES, { team, removeTeam, points: sent = {}, clear }: ScoresPatch): Scores | string {
+  let { teams } = before;
+  if (team) teams = teams.some((t) => t.id === team.id) ? teams.map((t) => (t.id === team.id ? team : t)) : [...teams, team];
+  teams = teams.filter((t) => t.id !== removeTeam);
+  if (teams.length > MAX_TEAMS) return TOO_MANY_TEAMS;
+  const playing = (id: string) => teams.some((t) => t.id === id);
+
+  const points = clear ? {} : { ...before.points };
+  for (const [categoryId, byTeam] of Object.entries(sent)) {
     const category = categories.find((c) => c.id === categoryId);
-    if (!category || Object.keys(points).some((id) => !teams.some((t) => t.id === id))) return "The quiz has changed since you opened it. Reload the page and try again.";
-    if (Object.values(points).some((n) => n > category.questions.length)) return "A team can't have more points than there are questions.";
+    if (!category || !Object.keys(byTeam).every(playing)) return QUIZ_CHANGED;
+    if (Object.values(byTeam).some((n) => n > category.questions.length)) return TOO_MANY_POINTS;
+    points[categoryId] = { ...points[categoryId], ...byTeam };
   }
-  return { teams, points: { ...(patch.clear ? {} : before.points), ...patch.points } };
+  // A round played only by teams that are gone, such as in a rehearsal, has not been played.
+  const kept = Object.entries(points).map(([id, byTeam]) => [id, Object.fromEntries(Object.entries(byTeam).filter(([teamId]) => playing(teamId)))] as const);
+  return { teams, points: Object.fromEntries(kept.filter(([, byTeam]) => Object.keys(byTeam).length > 0)) };
 }

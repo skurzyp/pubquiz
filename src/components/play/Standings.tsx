@@ -52,24 +52,23 @@ export function Standings({ categories, scores, round, isLast, hasTiebreaker, t 
         </ul>
       </header>
       <ol className={styles.strips}>
-        {after.map((row, place) => (
-          <li key={row.team.id} data-team={row.team.id} data-leading={row.rank === 1} className={styles.strip} style={{ "--place": place } as CSSProperties}>
-            <span className={styles.rank} data-rank>{row.rank}</span>
+        {/* The place, rank and numbers are written by motion/standings.ts, still or moving. */}
+        {after.map((row) => (
+          <li key={row.team.id} data-team={row.team.id} className={styles.strip}>
+            <span className={styles.rank} data-rank />
             <Icon name="crown" className={styles.crown} />
             <span className={styles.name}><span>{row.team.name}</span></span>
             <span className={styles.bars}>
-              {row.points.map((points, i) => (
+              {soFar.map((category, i) => (
                 <span
-                  key={soFar[i].id}
+                  key={category.id}
                   data-points
                   className={i < first ? styles.earlier : undefined}
-                  style={{ "--points": points, "--ground": matFor(i).ground, "--shade": matFor(i).shade, "--on": matFor(i).text } as CSSProperties}
-                >
-                  {points || ""}
-                </span>
+                  style={{ "--ground": matFor(i).ground, "--shade": matFor(i).shade, "--on": matFor(i).text } as CSSProperties}
+                />
               ))}
             </span>
-            <span className={styles.total} data-total>{row.total}</span>
+            <span className={styles.total} data-total />
           </li>
         ))}
       </ol>

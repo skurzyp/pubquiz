@@ -99,8 +99,11 @@ export interface Scores {
 
 /** Body of PATCH /api/quizzes/[id]/scores. */
 export const ScoresPatchSchema = z.object({
-  teams: z.array(TeamSchema).max(MAX_TEAMS).optional(),
-  /** Replaces the points of the given categories. */
+  /** Adds a team, or renames the one with this id. */
+  team: TeamSchema.optional(),
+  /** Id of a team to remove, with its points. */
+  removeTeam: z.string().optional(),
+  /** Only the points that are new or different. */
   points: PointsSchema.optional(),
   /** Forgets all points, for a fresh start with the same teams. */
   clear: z.literal(true).optional(),

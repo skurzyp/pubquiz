@@ -4,12 +4,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent,
 import { useDissolve } from "@/components/motion/dissolve";
 import { play, thump } from "@/components/motion/motion";
 import { openScores } from "@/components/ScoresLink";
+import { useScores } from "@/components/useScores";
 import { buildDeck, clamp, next, positionKey, previous, type Position, type Slide } from "@/lib/deck";
+import { NO_SCORES } from "@/lib/scores";
 import type { Quiz } from "@/lib/types";
 import { Icon, type IconName } from "./Icon";
 import { SlideView } from "./Slides";
 import { stringsFor, typeset, type Strings } from "./strings";
-import { useScores } from "./useScores";
 import styles from "./presenter.module.css";
 
 type Panel = "overview" | "help" | null;
@@ -25,7 +26,7 @@ export function Presenter({ quiz }: { quiz: Quiz }) {
   const pos = saved ?? START;
   const slide = deck[pos.slide];
   // From the marking on: points may be sent in before the results slide is reached.
-  const scores = useScores(quiz, slide.type === "answers" || slide.type === "scores");
+  const [scores] = useScores(quiz.id, quiz.scores ?? NO_SCORES, slide.type === "answers" || slide.type === "scores");
   const [panel, setPanel] = useState<Panel>(null);
   const [timer, setTimer] = useState<number | null>(null);
   const [awake, setAwake] = useState(false);

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useScores } from "@/components/useScores";
 import { positionKey, roundsOf } from "@/lib/deck";
-import { isScored } from "@/lib/scores";
-import { MAX_TEAMS, type Category, type Scores, type ScoresPatch, type Setup, type Team } from "@/lib/types";
+import { isScored, TOO_MANY_POINTS } from "@/lib/scores";
+import { CATEGORIES_PER_ROUND, MAX_TEAMS, type Category, type Scores, type ScoresPatch, type Setup, type Team } from "@/lib/types";
 import { api } from "./api";
 import { ConfirmButton } from "./ConfirmButton";
 import { useStrings } from "./Language";
@@ -29,7 +30,8 @@ export function ScoresPanel({ quizId, title, language, categories, roundOfSlide,
 }) {
   const strings = useStrings();
   const t = strings.scores;
-  const [scores, setScores] = useState(initial);
+  // Watched, because another panel may be open, on a phone for example.
+  const [scores, accept] = useScores(quizId, initial, true);
   const { teams } = scores;
   const rounds = roundsOf(categories);
   const [round, setRound] = useState(() => {
@@ -40,7 +42,7 @@ export function ScoresPanel({ quizId, title, language, categories, roundOfSlide,
   const action = useAction();
   useFollow(quizId, roundOfSlide, setRound);
 
-  const send = (patch: ScoresPatch) => action.run(async () => setScores(await api<Scores>(`/api/quizzes/${quizId}/scores`, "PATCH", patch)));
+  const send = (patch: ScoresPatch) => action.run(async () => accept(await api<Scores>(`/api/quizzes/${quizId}/scores`, "PATCH", patch)));
 
   return (
     <main className={ui.page}>
@@ -65,7 +67,7 @@ export function ScoresPanel({ quizId, title, language, categories, roundOfSlide,
               key={round}
               round={round}
               categories={rounds[round - 1]}
-              firstIndex={rounds.slice(0, round - 1).flat().length}
+              firstIndex={(round - 1) * CATEGORIES_PER_ROUND}
               language={language}
               scores={scores}
               draft={draft}
@@ -75,7 +77,7 @@ export function ScoresPanel({ quizId, title, language, categories, roundOfSlide,
             />
           </section>
         )}
-        <Teams teams={teams} pending={action.pending} save={(next) => send({ teams: next })} />
+        <Teams teams={teams} pending={action.pending} send={send} />
         {Object.keys(scores.points).length > 0 && (
           <ConfirmButton
             label={t.startOver}
@@ -120,7 +122,7 @@ function RoundForm({ round, categories, firstIndex, language, scores, draft, set
   const wrong = cells.some(({ c, team }) => tooMany(c, team));
   const changed = cells.some(({ c, team }) => value(c, team) !== saved(c, team));
 
-  function type(input: HTMLInputElement, c: PanelCategory, team: Team) {
+  function enterPoints(input: HTMLInputElement, c: PanelCategory, team: Team) {
     const digits = input.value.replace(/\D/g, "").slice(0, 2);
     setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], [team.id]: digits } }));
     // On to the next box as soon as no further digit could belong to this one.
@@ -137,7 +139,8 @@ function RoundForm({ round, categories, firstIndex, language, scores, draft, set
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
-    const points = Object.fromEntries(categories.map((c) => [c.id, Object.fromEntries(teams.map((team) => [team.id, Number(value(c, team))]))]));
+    const entered = (c: PanelCategory) => teams.filter((team) => value(c, team) !== saved(c, team)).map((team) => [team.id, Number(value(c, team))]);
+    const points = Object.fromEntries(categories.map((c) => [c.id, Object.fromEntries(entered(c))]));
     if (!(await send({ points }))) return;
     setTried(false);
     setDraft((d) => Object.fromEntries(Object.entries(d).filter(([id]) => !categories.some((c) => c.id === id))));
@@ -174,7 +177,7 @@ function RoundForm({ round, categories, firstIndex, language, scores, draft, set
                     value={value(c, team)}
                     aria-invalid={tooMany(c, team) || (tried && value(c, team) === "") || undefined}
                     onFocus={(e) => e.target.select()}
-                    onChange={(e) => type(e.target, c, team)}
+                    onChange={(e) => enterPoints(e.target, c, team)}
                   />
                 </td>
               ))}
@@ -183,7 +186,7 @@ function RoundForm({ round, categories, firstIndex, language, scores, draft, set
           ))}
         </tbody>
       </table>
-      {wrong ? <p className={ui.fieldError} role="alert">{t.tooMany}</p> : tried && missing > 0 && <p className={ui.fieldError} role="alert">{t.missing(missing)}</p>}
+      {wrong ? <p className={ui.fieldError} role="alert">{strings.message(TOO_MANY_POINTS)}</p> : tried && missing > 0 && <p className={ui.fieldError} role="alert">{t.missing(missing)}</p>}
       <div className={ui.row}>
         <button className={ui.primary} disabled={pending || (sent && !changed)}>{pending ? strings.sending : sent ? t.update : t.show}</button>
         {sent && <p role="status">{changed ? t.unsent : t.shown(round)}</p>}
@@ -192,7 +195,7 @@ function RoundForm({ round, categories, firstIndex, language, scores, draft, set
   );
 }
 
-function Teams({ teams, pending, save }: { teams: Team[]; pending: boolean; save: (teams: Team[]) => Promise<boolean> }) {
+function Teams({ teams, pending, send }: { teams: Team[]; pending: boolean; send: (patch: ScoresPatch) => Promise<boolean> }) {
   const t = useStrings().scores;
   const [name, setName] = useState("");
 
@@ -200,7 +203,7 @@ function Teams({ teams, pending, save }: { teams: Team[]; pending: boolean; save
     event.preventDefault();
     if (!name.trim() || pending) return;
     // Not crypto.randomUUID, which browsers only offer on localhost and https.
-    if (await save([...teams, { id: Math.random().toString(36).slice(2, 10), name: name.trim() }])) setName("");
+    if (await send({ team: { id: Math.random().toString(36).slice(2, 10), name: name.trim() } })) setName("");
   }
 
   return (
@@ -211,6 +214,7 @@ function Teams({ teams, pending, save }: { teams: Team[]; pending: boolean; save
         {teams.map((team) => (
           <li key={team.id} className={styles.team}>
             <input
+              key={team.name}
               className={ui.input}
               aria-label={t.teamName}
               maxLength={40}
@@ -220,10 +224,10 @@ function Teams({ teams, pending, save }: { teams: Team[]; pending: boolean; save
                 const input = e.currentTarget;
                 const renamed = input.value.trim();
                 if (renamed === team.name) return;
-                if (!renamed || !(await save(teams.map((other) => (other.id === team.id ? { ...team, name: renamed } : other))))) input.value = team.name;
+                if (!renamed || !(await send({ team: { ...team, name: renamed } }))) input.value = team.name;
               }}
             />
-            <ConfirmButton label={t.remove} name={t.removeName(team.name)} question={t.removeQuestion} confirm={t.removeConfirm} disabled={pending} onConfirm={() => save(teams.filter((other) => other.id !== team.id))} />
+            <ConfirmButton label={t.remove} name={t.removeName(team.name)} question={t.removeQuestion} confirm={t.removeConfirm} disabled={pending} onConfirm={() => send({ removeTeam: team.id })} />
           </li>
         ))}
       </ul>

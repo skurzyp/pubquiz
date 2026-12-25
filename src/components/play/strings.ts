@@ -2,7 +2,7 @@ import type { CategoryKind, Quiz, Setup } from "@/lib/types";
 
 type Forms = Partial<Record<Intl.LDMLPluralRule, string>>;
 
-function counter(locale: string, forms: Forms) {
+export function counter(locale: string, forms: Forms) {
   const rules = new Intl.PluralRules(locale);
   return (n: number) => `${n} ${forms[rules.select(n)] ?? forms.other}`;
 }

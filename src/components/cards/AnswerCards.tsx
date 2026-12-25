@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from "react";
 import { roundsOf } from "@/lib/deck";
 import { matFor } from "@/lib/mats";
 import type { CategoryKind, Setup } from "@/lib/types";
+import { LanguageSwitch, useStrings } from "@/components/admin/Language";
 import { Icon } from "@/components/play/Icon";
 import { stringsFor, tie } from "@/components/play/strings";
 import styles from "./cards.module.css";
@@ -29,7 +30,9 @@ const SINGLE_COLUMN_MAX = 5;
 export function AnswerCards({ quizId, title, language, categories, hasTiebreaker }: Props) {
   const [teams, setTeams] = useState("4");
   const [tiebreakLine, setTiebreakLine] = useState(hasTiebreaker);
+  // The cards speak the language of the quiz, the toolbar that of the app.
   const t = stringsFor(language);
+  const ui = useStrings().cards;
   const rounds = roundsOf(categories.map((category, index) => ({ ...category, index })));
   const copies = Math.min(30, Math.max(1, Math.floor(Number(teams)) || 1));
 
@@ -80,26 +83,25 @@ export function AnswerCards({ quizId, title, language, categories, hasTiebreaker
   return (
     <main className={styles.page}>
       <div className={styles.toolbar}>
-        <a href={`/quiz/${quizId}`}>Back to the quiz</a>
-        <h1>Answer cards</h1>
+        <div className={styles.top}>
+          <a href={`/quiz/${quizId}`}>{ui.back}</a>
+          <LanguageSwitch />
+        </div>
+        <h1>{ui.title}</h1>
         <label>
-          Teams
+          {ui.teams}
           <input type="number" min={1} max={30} value={teams} onChange={(e) => setTeams(e.target.value)} />
         </label>
         {hasTiebreaker && (
           <label>
             <input type="checkbox" checked={tiebreakLine} onChange={(e) => setTiebreakLine(e.target.checked)} />
-            Tie-break line on the last card
+            {ui.tiebreakLine}
           </label>
         )}
         <button type="button" onClick={() => window.print()} disabled={rounds.length === 0}>
-          Print
+          {ui.print}
         </button>
-        <p>
-          {rounds.length === 0
-            ? "This quiz has no categories yet."
-            : `${copies * rounds.length} A4 pages: one card per team for each round. Print at 100% scale.`}
-        </p>
+        <p>{rounds.length === 0 ? ui.empty : ui.pages(copies * rounds.length)}</p>
       </div>
       {Array.from({ length: copies }, (_, team) => (
         <div key={team} className={styles.set}>

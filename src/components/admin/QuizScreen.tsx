@@ -6,14 +6,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Quiz, QuizPatch } from "@/lib/types";
 import { api, ApiError, messageOf } from "./api";
 import { ConfirmButton } from "./ConfirmButton";
+import { useStrings } from "./Language";
 import { ProgressView } from "./ProgressView";
 import { Review } from "./Review";
+import { TopBar } from "./TopBar";
 import ui from "./ui.module.css";
 
 /** Saves a change computed from the latest version of the quiz. Rejects with a message fit to show. */
 export type Save = (change: (quiz: Quiz) => QuizPatch) => Promise<void>;
 
 export function QuizScreen({ initial }: { initial: Quiz }) {
+  const t = useStrings();
   const router = useRouter();
   const [quiz, setQuiz] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -89,20 +92,18 @@ export function QuizScreen({ initial }: { initial: Quiz }) {
     }
   }
 
-  const back = <Link className={ui.back} href="/">All quizzes</Link>;
-
   if (gone)
     return (
       <main className={ui.page}>
-        {back}
-        <h1>This quiz was deleted</h1>
+        <TopBar />
+        <h1>{t.screen.deleted}</h1>
       </main>
     );
 
   if (quiz.status === "generating")
     return (
       <main className={ui.page}>
-        {back}
+        <TopBar />
         <ProgressView quiz={quiz} busy={busy} error={error} onStop={() => act(() => api(`${url}/cancel`, "POST"))} />
       </main>
     );
@@ -110,16 +111,16 @@ export function QuizScreen({ initial }: { initial: Quiz }) {
   if (quiz.status === "failed")
     return (
       <main className={ui.page}>
-        {back}
+        <TopBar />
         <section className={ui.sheet} style={{ display: "grid", gap: "1rem" }}>
-          <h1>The quiz didn’t finish</h1>
+          <h1>{t.screen.failed}</h1>
           <p lang={quiz.setup.language}><strong>{quiz.setup.title}</strong></p>
-          <p className={ui.error}>{quiz.error ?? "The agent stopped before there was anything to review."}</p>
-          {error && <p className={ui.error} role="alert">{error}</p>}
+          <p className={ui.error}>{quiz.error ? t.message(quiz.error) : t.screen.nothing}</p>
+          {error && <p className={ui.error} role="alert">{t.message(error)}</p>}
           <div className={ui.row}>
-            <button type="button" className={ui.primary} disabled={busy} onClick={() => act(() => api(`${url}/retry`, "POST"))}>Try again</button>
-            <Link className={ui.button} href={`/new?from=${quiz.id}`}>Change the setup</Link>
-            <ConfirmButton label="Delete" question="Delete this quiz for good?" confirm="Delete quiz" onConfirm={remove} />
+            <button type="button" className={ui.primary} disabled={busy} onClick={() => act(() => api(`${url}/retry`, "POST"))}>{t.screen.retry}</button>
+            <Link className={ui.button} href={`/new?from=${quiz.id}`}>{t.screen.changeSetup}</Link>
+            <ConfirmButton label={t.delete} question={t.deleteQuiz.question} confirm={t.deleteQuiz.confirm} onConfirm={remove} />
           </div>
         </section>
       </main>
@@ -127,7 +128,7 @@ export function QuizScreen({ initial }: { initial: Quiz }) {
 
   return (
     <main className={ui.page}>
-      {back}
+      <TopBar />
       <Review quiz={quiz} save={save} act={act} busy={busy} error={error} />
     </main>
   );

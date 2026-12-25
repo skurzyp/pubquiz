@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Field } from "./Field";
+import { useStrings } from "./Language";
 import { useAction } from "./useAction";
 import styles from "./review.module.css";
 import ui from "./ui.module.css";
@@ -24,6 +25,7 @@ export function InlineForm<K extends string>({ fields, initial, lang, onSave, on
   onClose: () => void;
   children?: ReactNode;
 }) {
+  const t = useStrings();
   const [values, setValues] = useState(initial);
   const [tried, setTried] = useState(false);
   const action = useAction();
@@ -55,14 +57,14 @@ export function InlineForm<K extends string>({ fields, initial, lang, onSave, on
           autoFocus={i === 0}
           value={values[field.key]}
           onValue={(value) => setValues((v) => ({ ...v, [field.key]: value }))}
-          error={tried && missing(field) ? "This can't be empty." : undefined}
+          error={tried && missing(field) ? t.required : undefined}
         />
       ))}
       {children}
-      {action.error && <p className={ui.error} role="alert">Not saved. {action.error}</p>}
+      {action.error && <p className={ui.error} role="alert">{t.notSaved(t.message(action.error))}</p>}
       <div className={ui.row}>
-        <button className={ui.primary} disabled={action.pending}>{action.pending ? "Saving…" : "Save"}</button>
-        <button type="button" className={ui.button} onClick={onClose}>Cancel</button>
+        <button className={ui.primary} disabled={action.pending}>{action.pending ? t.saving : t.save}</button>
+        <button type="button" className={ui.button} onClick={onClose}>{t.cancel}</button>
       </div>
     </form>
   );

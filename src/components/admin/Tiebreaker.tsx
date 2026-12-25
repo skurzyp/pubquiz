@@ -4,23 +4,25 @@ import { useState } from "react";
 import type { Tiebreaker as Value } from "@/lib/types";
 import type { Change } from "./changes";
 import { InlineForm } from "./InlineForm";
+import { useStrings } from "./Language";
 import type { Save } from "./QuizScreen";
 import styles from "./review.module.css";
 import ui from "./ui.module.css";
 
 export function Tiebreaker({ tiebreaker, lang, save, change }: { tiebreaker: Value; lang: string; save: Save; change: Change }) {
+  const t = useStrings();
   const [editing, setEditing] = useState(false);
   return (
     <section className={`${ui.sheet} ${styles.tiebreaker} ${change ? styles.changed : ""}`}>
-      <h2>Tiebreaker</h2>
-      <p className={ui.muted}>Only if teams are level. The closest number wins.</p>
-      {change && <span className={styles.badge}>Changed</span>}
+      <h2>{t.tiebreaker.title}</h2>
+      <p className={ui.muted}>{t.tiebreaker.rule}</p>
+      {change && <span className={styles.badge}>{t.changed}</span>}
       {editing ? (
         <InlineForm
           fields={[
-            { key: "prompt", label: "Question", required: true, multiline: true },
-            { key: "answer", label: "Answer", required: true },
-            { key: "funFact", label: "Fun fact to read out", multiline: true },
+            { key: "prompt", label: t.question.prompt, required: true, multiline: true },
+            { key: "answer", label: t.question.answer, required: true },
+            { key: "funFact", label: t.question.funFact, multiline: true },
           ]}
           initial={{ ...tiebreaker }}
           lang={lang}
@@ -30,9 +32,9 @@ export function Tiebreaker({ tiebreaker, lang, save, change }: { tiebreaker: Val
       ) : (
         <>
           <p className={styles.prompt} lang={lang}>{tiebreaker.prompt}</p>
-          <p><span className={ui.muted}>Answer:</span> <strong lang={lang}>{tiebreaker.answer}</strong></p>
+          <p><span className={ui.muted}>{t.question.answer}:</span> <strong lang={lang}>{tiebreaker.answer}</strong></p>
           {tiebreaker.funFact && <p className={ui.muted} lang={lang}>{tiebreaker.funFact}</p>}
-          <div><button type="button" className={ui.quiet} onClick={() => setEditing(true)}>Edit tiebreaker</button></div>
+          <div><button type="button" className={ui.quiet} onClick={() => setEditing(true)}>{t.tiebreaker.edit}</button></div>
         </>
       )}
     </section>

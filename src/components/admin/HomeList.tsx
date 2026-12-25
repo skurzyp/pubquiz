@@ -3,25 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { CategoryKind, QuizStatus, QuizSummary } from "@/lib/types";
+import type { CategoryKind, QuizSummary } from "@/lib/types";
 import { api, messageOf } from "./api";
 import { ConfirmButton } from "./ConfirmButton";
+import { useStrings } from "./Language";
 import { Mat } from "./Mat";
 import styles from "./home.module.css";
 import ui from "./ui.module.css";
 
-const STATE: Record<QuizStatus, string> = {
-  generating: "Being written",
-  review: "Needs your review",
-  ready: "Ready to play",
-  failed: "Didn't finish",
-};
-
 export type HomeQuiz = QuizSummary & { kinds: CategoryKind[] };
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 export function HomeList({ quizzes }: { quizzes: HomeQuiz[] }) {
+  const t = useStrings();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const writing = quizzes.some((q) => q.status === "generating");
@@ -45,18 +38,18 @@ export function HomeList({ quizzes }: { quizzes: HomeQuiz[] }) {
 
   return (
     <>
-      {error && <p className={ui.error} role="alert">{error}</p>}
+      {error && <p className={ui.error} role="alert">{t.message(error)}</p>}
       <ul className={styles.list}>
         {quizzes.map((quiz) => (
           <li key={quiz.id} className={styles.quiz}>
             <div className={styles.head}>
               <h2 lang={quiz.language}><Link href={`/quiz/${quiz.id}`}>{quiz.title}</Link></h2>
-              <span className={`${styles.state} ${styles[quiz.status]}`}>{STATE[quiz.status]}</span>
+              <span className={`${styles.state} ${styles[quiz.status]}`}>{t.home.states[quiz.status]}</span>
             </div>
             {quiz.categoryTitles.length > 0 && (
               <>
-                <p className={ui.muted}>{plural(quiz.categoryTitles.length, "category", "categories")}, {plural(quiz.questionCount, "question")}</p>
-                <ul className={styles.categories} aria-label="Categories">
+                <p className={ui.muted}>{t.categories(quiz.categoryTitles.length)}, {t.questions(quiz.questionCount)}</p>
+                <ul className={styles.categories} aria-label={t.home.categories}>
                   {quiz.categoryTitles.map((title, i) => (
                     <li key={i}>
                       <Mat index={i} kind={quiz.kinds[i]} size="small" />
@@ -67,11 +60,11 @@ export function HomeList({ quizzes }: { quizzes: HomeQuiz[] }) {
               </>
             )}
             <div className={ui.row}>
-              {quiz.status === "ready" && <Link className={ui.primary} href={`/quiz/${quiz.id}/play`}>Play</Link>}
-              <Link className={ui.button} href={`/quiz/${quiz.id}`}>Open</Link>
-              <Link className={ui.quiet} href={`/new?from=${quiz.id}`}>Use this group again</Link>
+              {quiz.status === "ready" && <Link className={ui.primary} href={`/quiz/${quiz.id}/play`}>{t.play}</Link>}
+              <Link className={ui.button} href={`/quiz/${quiz.id}`}>{t.home.open}</Link>
+              <Link className={ui.quiet} href={`/new?from=${quiz.id}`}>{t.home.reuse}</Link>
               <span className={styles.delete}>
-                <ConfirmButton label="Delete" name={`Delete ${quiz.title}`} question="Delete this quiz for good?" confirm="Delete quiz" onConfirm={() => remove(quiz.id)} />
+                <ConfirmButton label={t.delete} name={t.home.deleteName(quiz.title)} question={t.deleteQuiz.question} confirm={t.deleteQuiz.confirm} onConfirm={() => remove(quiz.id)} />
               </span>
             </div>
           </li>

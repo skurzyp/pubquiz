@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getStrings } from "@/components/admin/language.server";
 import { AnswerCards, type CardCategory } from "@/components/cards/AnswerCards";
 import { getQuiz } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Answer cards" };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getStrings()).cards.title };
+}
 
 export default async function CardsPage({ params }: { params: Promise<{ id: string }> }) {
   const quiz = await getQuiz((await params).id);

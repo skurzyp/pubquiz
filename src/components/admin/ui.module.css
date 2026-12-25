@@ -3,7 +3,7 @@
 .page h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; }
 .page h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; line-height: 1.25; }
 
-.back { display: inline-block; margin-bottom: 1.25rem; font-weight: 600; }
+.back { font-weight: 600; }
 .sheet { background: var(--paper); border-radius: 6px; padding: clamp(1rem, 3.5vw, 2rem); }
 .muted { color: var(--ink-soft); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; }

@@ -9,6 +9,7 @@ import type { Change } from "./changes";
 import { ClipEditor, ClipPlayer } from "./Clip";
 import { ConfirmButton } from "./ConfirmButton";
 import { InlineForm } from "./InlineForm";
+import { useStrings } from "./Language";
 import type { Save } from "./QuizScreen";
 import { useAction } from "./useAction";
 import styles from "./review.module.css";
@@ -26,6 +27,7 @@ export function QuestionItem({ question, number, categoryId, kind, lang, save, a
   onAsk: ((ask: QuestionAsk | null) => void) | null;
   change: Change;
 }) {
+  const t = useStrings();
   const [editing, setEditing] = useState<{ media: Media | null } | null>(null);
   const action = useAction();
   const noClip = kind !== "text" && !question.media;
@@ -36,14 +38,14 @@ export function QuestionItem({ question, number, categoryId, kind, lang, save, a
     <li id={`q-${question.id}`} className={`${styles.question} ${ask ? styles.marked : ""} ${change ? styles.changed : ""}`}>
       <span className={styles.number}>{number}</span>
       <div className={styles.content}>
-        {change && <span className={styles.badge}>{change === "new" ? "New question" : "Changed"}</span>}
+        {change && <span className={styles.badge}>{change === "new" ? t.question.new : t.changed}</span>}
         {editing ? (
           <InlineForm
             fields={[
-              { key: "prompt", label: "Question", required: true, multiline: true },
-              { key: "answer", label: "Answer", required: true },
-              { key: "accept", label: "Also accept", hint: "One answer per line.", multiline: true },
-              { key: "funFact", label: "Fun fact to read out", multiline: true },
+              { key: "prompt", label: t.question.prompt, required: true, multiline: true },
+              { key: "answer", label: t.question.answer, required: true },
+              { key: "accept", label: t.question.accept, hint: t.question.acceptHint, multiline: true },
+              { key: "funFact", label: t.question.funFact, multiline: true },
             ]}
             initial={{ prompt: question.prompt, answer: question.answer, accept: question.accept.join("\n"), funFact: question.funFact }}
             lang={lang}
@@ -66,29 +68,29 @@ export function QuestionItem({ question, number, categoryId, kind, lang, save, a
         ) : (
           <>
             <p className={styles.prompt} lang={lang}>{question.prompt}</p>
-            <p className={styles.answer}><span className={ui.muted}>Answer:</span> <strong lang={lang}>{question.answer}</strong></p>
-            {question.accept.length > 0 && <p className={ui.muted}>Also accept: <span lang={lang}>{question.accept.join("; ")}</span></p>}
+            <p className={styles.answer}><span className={ui.muted}>{t.question.answer}:</span> <strong lang={lang}>{question.answer}</strong></p>
+            {question.accept.length > 0 && <p className={ui.muted}>{t.question.accept}: <span lang={lang}>{question.accept.join("; ")}</span></p>}
             {question.funFact && <p className={ui.muted} lang={lang}>{question.funFact}</p>}
             {question.media && <ClipPlayer media={question.media} />}
             {noClip && (
               <div className={`${ui.warning} ${ui.row}`}>
-                <strong>No clip</strong>
-                <button type="button" className={ui.button} onClick={edit}>Add a clip</button>
+                <strong>{t.question.noClip}</strong>
+                <button type="button" className={ui.button} onClick={edit}>{t.question.addClip}</button>
               </div>
             )}
             <div className={styles.actions}>
               {onAsk && (
                 <>
-                  <button type="button" className={ui.button} aria-pressed={ask?.action === "replace"} onClick={() => toggle("replace")}>Swap</button>
-                  <button type="button" className={ui.button} aria-pressed={ask?.action === "adjust"} onClick={() => toggle("adjust")}>Give feedback</button>
+                  <button type="button" className={ui.button} aria-pressed={ask?.action === "replace"} onClick={() => toggle("replace")}>{t.question.swap}</button>
+                  <button type="button" className={ui.button} aria-pressed={ask?.action === "adjust"} onClick={() => toggle("adjust")}>{t.giveFeedback}</button>
                 </>
               )}
-              <button type="button" className={ui.quiet} aria-label={`Edit question ${number}`} onClick={edit}>Edit</button>
+              <button type="button" className={ui.quiet} aria-label={t.question.editName(number)} onClick={edit}>{t.question.edit}</button>
               <ConfirmButton
-                label="Delete"
-                name={`Delete question ${number}`}
-                question="Delete this question?"
-                confirm="Delete question"
+                label={t.delete}
+                name={t.question.deleteName(number)}
+                question={t.question.deleteQuestion}
+                confirm={t.question.deleteConfirm}
                 disabled={action.pending}
                 onConfirm={() =>
                   action.run(() => save(inCategory(categoryId, (c) => ({ ...c, questions: c.questions.filter((q) => q.id !== question.id) }))))
@@ -97,7 +99,7 @@ export function QuestionItem({ question, number, categoryId, kind, lang, save, a
             </div>
           </>
         )}
-        {action.error && <p className={ui.error} role="alert">Not saved. {action.error}</p>}
+        {action.error && <p className={ui.error} role="alert">{t.notSaved(t.message(action.error))}</p>}
         {ask && onAsk && <AskNote about="question" ask={ask} onChange={onAsk} />}
       </div>
     </li>

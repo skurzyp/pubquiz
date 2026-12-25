@@ -11,13 +11,12 @@ import { compare } from "./changes";
 import { ConfirmButton } from "./ConfirmButton";
 import { Field } from "./Field";
 import { InlineForm } from "./InlineForm";
+import { useStrings } from "./Language";
 import type { Save } from "./QuizScreen";
 import { Tiebreaker } from "./Tiebreaker";
 import { useAction } from "./useAction";
 import styles from "./review.module.css";
 import ui from "./ui.module.css";
-
-const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export function Review({ quiz, save, act, busy, error }: {
   quiz: Quiz;
@@ -26,6 +25,8 @@ export function Review({ quiz, save, act, busy, error }: {
   busy: boolean;
   error: string | null;
 }) {
+  const strings = useStrings();
+  const t = strings.review;
   const asks = useAsks(quiz.id, quiz.categories);
   const changes = compare(quiz.previous);
   const [renaming, setRenaming] = useState(false);
@@ -50,7 +51,7 @@ export function Review({ quiz, save, act, busy, error }: {
       <header className={styles.header}>
         {renaming ? (
           <InlineForm
-            fields={[{ key: "title", label: "Quiz title", required: true, maxLength: 80 }]}
+            fields={[{ key: "title", label: t.title, required: true, maxLength: 80 }]}
             initial={{ title: quiz.setup.title }}
             lang={lang}
             onSave={({ title }) => save(() => ({ title }))}
@@ -59,58 +60,54 @@ export function Review({ quiz, save, act, busy, error }: {
         ) : (
           <div className={ui.row}>
             <h1 lang={lang}>{quiz.setup.title}</h1>
-            <button type="button" className={ui.quiet} onClick={() => setRenaming(true)}>Rename</button>
+            <button type="button" className={ui.quiet} onClick={() => setRenaming(true)}>{t.rename}</button>
           </div>
         )}
         <p className={ui.muted}>
-          {ready ? "Ready to play. " : "Read it through before anyone else does. "}
-          {count(quiz.categories.length, "category", "categories")}, {count(questions.length, "question")}.
+          {ready ? t.ready : t.unread} {strings.categories(quiz.categories.length)}, {strings.questions(questions.length)}.
         </p>
         <div className={ui.row}>
           {ready ? (
             <>
-              <Link className={ui.primary} href={`/quiz/${quiz.id}/play`}>Play</Link>
-              <Link className={ui.primary} href={`/quiz/${quiz.id}/cards`}>Print answer cards</Link>
+              <Link className={ui.primary} href={`/quiz/${quiz.id}/play`}>{strings.play}</Link>
+              <Link className={ui.primary} href={`/quiz/${quiz.id}/cards`}>{t.print}</Link>
               <button type="button" className={ui.quiet} disabled={action.pending} onClick={() => action.run(() => save(() => ({ status: "review" })))}>
-                Back to review
+                {t.backToReview}
               </button>
             </>
           ) : (
             <>
               <button type="button" className={ui.primary} disabled={action.pending} onClick={() => action.run(() => save(() => ({ status: "ready" })))}>
-                Mark as ready
+                {t.markReady}
               </button>
-              <Link className={ui.button} href={`/quiz/${quiz.id}/play`}>Preview slides</Link>
-              <Link className={ui.button} href={`/quiz/${quiz.id}/cards`}>Preview answer cards</Link>
+              <Link className={ui.button} href={`/quiz/${quiz.id}/play`}>{t.previewSlides}</Link>
+              <Link className={ui.button} href={`/quiz/${quiz.id}/cards`}>{t.previewCards}</Link>
             </>
           )}
         </div>
-        {action.error && <p className={ui.error} role="alert">{action.error}</p>}
+        {action.error && <p className={ui.error} role="alert">{strings.message(action.error)}</p>}
       </header>
 
       <div className={styles.notices}>
-        {error && <p className={ui.error} role="alert">{error}</p>}
-        {quiz.error && <p className={ui.error} role="alert">The last changes didn’t go through, so this is the earlier version. {quiz.error}</p>}
+        {error && <p className={ui.error} role="alert">{strings.message(error)}</p>}
+        {quiz.error && <p className={ui.error} role="alert">{t.reverted(strings.message(quiz.error))}</p>}
         {missingClips.length > 0 && (
           <p className={ui.warning}>
-            {count(missingClips.length, "music or film question has", "music or film questions have")} no clip.
-            {ready ? " Teams will have nothing to hear or see there. " : " Add a clip before you play, or swap the question. "}
-            <a href={`#q-${missingClips[0].id}`}>Show the first one</a>
+            {t.missingClips(missingClips.length)} {ready ? t.missingWhenReady : t.missingInReview}{" "}
+            <a href={`#q-${missingClips[0].id}`}>{t.showFirst}</a>
           </p>
         )}
         {quiz.pass > 1 && quiz.previous && (
           <div className={`${ui.notice} ${styles.pass}`}>
             <p>
-              <strong>Round {quiz.pass} with the agent.</strong>{" "}
-              {changedCategories || changedQuestions
-                ? `Changed or new: ${count(changedCategories, "category", "categories")} and ${count(changedQuestions, "question")}. They are marked below.`
-                : "Nothing differs from the version before."}
+              <strong>{t.pass(quiz.pass)}</strong>{" "}
+              {changedCategories || changedQuestions ? t.differs(changedCategories, changedQuestions) : t.same}
             </p>
             <ConfirmButton
-              label="Undo last pass"
+              label={t.undo}
               className={ui.button}
-              question="Go back? Edits made since then are lost too."
-              confirm="Undo pass"
+              question={t.undoQuestion}
+              confirm={t.undoConfirm}
               disabled={busy}
               onConfirm={() => act(() => api(`${url}/undo`, "POST"))}
             />
@@ -119,8 +116,8 @@ export function Review({ quiz, save, act, busy, error }: {
       </div>
 
       {roundsOf(quiz.categories).map((round, r) => (
-        <section key={r} className={styles.round} aria-label={`Round ${r + 1}`}>
-          <h2>Round {r + 1}</h2>
+        <section key={r} className={styles.round} aria-label={strings.round(r + 1)}>
+          <h2>{strings.round(r + 1)}</h2>
           {round.map((category, i) => (
             <CategorySection
               key={category.id}
@@ -139,29 +136,29 @@ export function Review({ quiz, save, act, busy, error }: {
       {quiz.tiebreaker && <Tiebreaker tiebreaker={quiz.tiebreaker} lang={lang} save={save} change={changes.tiebreaker(quiz.tiebreaker)} />}
 
       <section className={`${ui.sheet} ${styles.overall}`}>
-        <h2>About the whole quiz</h2>
+        <h2>{t.overall}</h2>
         <Field
-          label="Feedback for the agent"
-          hint="Goes with your other requests when you send them."
+          label={t.overallLabel}
+          hint={t.overallHint}
           multiline
           rows={3}
           maxLength={2000}
           value={asks.asks.overall}
           onValue={asks.setOverall}
-          placeholder="Less history, and make the last round a bit easier."
+          placeholder={t.overallExample}
         />
       </section>
 
       {asks.count > 0 && (
-        <div className={styles.bar} role="region" aria-label="Requested changes">
+        <div className={styles.bar} role="region" aria-label={t.requests}>
           <p>
-            <strong>{count(asks.count, "change")} requested</strong>
-            {asks.incomplete && <span>Write a note for each piece of feedback before sending.</span>}
+            <strong>{t.requested(asks.count)}</strong>
+            {asks.incomplete && <span>{t.needNotes}</span>}
           </p>
           <button type="button" className={ui.primary} disabled={busy || asks.incomplete} onClick={send}>
-            {busy ? "Sending…" : "Send to the agent"}
+            {busy ? strings.sending : t.send}
           </button>
-          {error && <p className={ui.fieldError} role="alert">{error}</p>}
+          {error && <p className={ui.fieldError} role="alert">{strings.message(error)}</p>}
         </div>
       )}
     </>

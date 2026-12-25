@@ -8,6 +8,7 @@ import type { AskControls } from "./asks";
 import type { compare } from "./changes";
 import { ConfirmButton } from "./ConfirmButton";
 import { InlineForm } from "./InlineForm";
+import { useStrings } from "./Language";
 import { Mat } from "./Mat";
 import { QuestionItem } from "./QuestionItem";
 import type { Save } from "./QuizScreen";
@@ -38,6 +39,7 @@ export function CategorySection({ category, index, total, lang, save, asks, chan
   asks: AskControls;
   changes: ReturnType<typeof compare>;
 }) {
+  const t = useStrings();
   const [editing, setEditing] = useState(false);
   const action = useAction();
   const mat = matFor(index);
@@ -54,25 +56,25 @@ export function CategorySection({ category, index, total, lang, save, asks, chan
           <div className={styles.bandTitle}>
             <h3 lang={lang}>{category.title}</h3>
             {category.blurb && <p lang={lang}>{category.blurb}</p>}
-            {change && <span className={styles.badge}>{change === "new" ? "New category" : "Title changed"}</span>}
+            {change && <span className={styles.badge}>{change === "new" ? t.category.new : t.category.titleChanged}</span>}
           </div>
         </div>
         <div className={styles.bandActions}>
           <button type="button" className={ui.button} aria-pressed={replacing} onClick={() => asks.setCategory(category.id, replacing ? null : { action: "replace", note: ask?.note ?? "" })}>
-            New subject
+            {t.category.newSubject}
           </button>
           <button type="button" className={ui.button} aria-pressed={ask?.action === "revise"} onClick={() => asks.setCategory(category.id, ask?.action === "revise" ? null : { action: "revise", note: ask?.note ?? "" })}>
-            Give feedback
+            {t.giveFeedback}
           </button>
-          <button type="button" className={ui.button} onClick={() => setEditing(true)}>Edit title</button>
-          <button type="button" className={ui.button} aria-label={`Move ${category.title} up`} disabled={index === 0 || action.pending} onClick={() => move(-1)}>Move up</button>
-          <button type="button" className={ui.button} aria-label={`Move ${category.title} down`} disabled={index === total - 1 || action.pending} onClick={() => move(1)}>Move down</button>
+          <button type="button" className={ui.button} onClick={() => setEditing(true)}>{t.category.editTitle}</button>
+          <button type="button" className={ui.button} aria-label={t.category.moveUpName(category.title)} disabled={index === 0 || action.pending} onClick={() => move(-1)}>{t.category.moveUp}</button>
+          <button type="button" className={ui.button} aria-label={t.category.moveDownName(category.title)} disabled={index === total - 1 || action.pending} onClick={() => move(1)}>{t.category.moveDown}</button>
           <ConfirmButton
-            label="Remove"
-            name={`Remove ${category.title}`}
+            label={t.category.remove}
+            name={t.category.removeName(category.title)}
             className={ui.button}
-            question="Remove this category and its questions?"
-            confirm="Remove category"
+            question={t.category.removeQuestion}
+            confirm={t.category.removeConfirm}
             disabled={total === 1 || action.pending}
             onConfirm={() =>
               action.run(async () => {
@@ -85,12 +87,12 @@ export function CategorySection({ category, index, total, lang, save, asks, chan
       </header>
 
       <div className={styles.body}>
-        {action.error && <p className={ui.error} role="alert">Not saved. {action.error}</p>}
+        {action.error && <p className={ui.error} role="alert">{t.notSaved(t.message(action.error))}</p>}
         {editing && (
           <InlineForm
             fields={[
-              { key: "title", label: "Category title", required: true, maxLength: 120 },
-              { key: "blurb", label: "Line under the title", hint: "Tells teams what to write down.", maxLength: 200 },
+              { key: "title", label: t.category.title, required: true, maxLength: 120 },
+              { key: "blurb", label: t.category.blurb, hint: t.category.blurbHint, maxLength: 200 },
             ]}
             initial={{ title: category.title, blurb: category.blurb }}
             lang={lang}
@@ -99,8 +101,8 @@ export function CategorySection({ category, index, total, lang, save, asks, chan
           />
         )}
         {ask && <AskNote about="category" ask={ask} onChange={(next) => asks.setCategory(category.id, next)} />}
-        {replacing && <p className={ui.muted}>All its questions will be replaced.</p>}
-        {category.questions.length === 0 && <p className={ui.muted}>No questions left. Ask for feedback or a new subject, or remove the category.</p>}
+        {replacing && <p className={ui.muted}>{t.category.replacing}</p>}
+        {category.questions.length === 0 && <p className={ui.muted}>{t.category.empty}</p>}
         <ol className={styles.questions}>
           {category.questions.map((question, i) => (
             <QuestionItem

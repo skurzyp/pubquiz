@@ -25,6 +25,10 @@ Every three categories, teams swap cards and mark each other's while the answers
 
 Music and film clips are streamed, so the screen needs internet.
 
+## Language
+
+The PL/ENG switch in the corner changes the app around the quiz and is remembered in a cookie. The questions, slides and answer cards keep the language chosen when the quiz was set up. App texts live in `src/components/admin/strings.ts`, Polish versions of server messages in `messages.ts` next to it.
+
 ## Settings (optional, in `.env.local`)
 
 | Variable | Default |

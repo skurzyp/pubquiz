@@ -10,8 +10,10 @@ import { ClipEditor, ClipPlayer } from "./Clip";
 import { ConfirmButton } from "./ConfirmButton";
 import { InlineForm } from "./InlineForm";
 import { useStrings } from "./Language";
+import { Menu } from "./Menu";
 import type { Save } from "./QuizScreen";
 import { useAction } from "./useAction";
+import menu from "./Menu.module.css";
 import styles from "./review.module.css";
 import ui from "./ui.module.css";
 
@@ -78,17 +80,26 @@ export function QuestionItem({ question, number, categoryId, kind, lang, save, a
                 <button type="button" className={ui.button} onClick={edit}>{t.question.addClip}</button>
               </div>
             )}
-            <div className={styles.actions}>
-              {onAsk && (
-                <>
-                  <button type="button" className={ui.button} aria-pressed={ask?.action === "replace"} onClick={() => toggle("replace")}>{t.question.swap}</button>
-                  <button type="button" className={ui.button} aria-pressed={ask?.action === "adjust"} onClick={() => toggle("adjust")}>{t.giveFeedback}</button>
-                </>
-              )}
-              <button type="button" className={ui.quiet} aria-label={t.question.editName(number)} onClick={edit}>{t.question.edit}</button>
+          </>
+        )}
+        {action.error && <p className={ui.error} role="alert">{t.notSaved(t.message(action.error))}</p>}
+        {ask && onAsk && <AskNote about="question" ask={ask} onChange={onAsk} />}
+      </div>
+      {!editing && (
+        <div className={styles.actions}>
+          {onAsk && (
+            <button type="button" className={ui.quiet} aria-label={t.question.swapName(number)} aria-pressed={ask?.action === "replace"} onClick={() => toggle("replace")}>{t.question.swap}</button>
+          )}
+          <Menu name={t.question.moreName(number)}>
+            {onAsk && (
+              <button type="button" className={menu.item} aria-pressed={ask?.action === "adjust"} onClick={() => toggle("adjust")}>{t.giveFeedback}</button>
+            )}
+            <button type="button" className={menu.item} aria-label={t.question.editName(number)} onClick={edit}>{t.question.edit}</button>
+            <div data-keep-open>
               <ConfirmButton
                 label={t.delete}
                 name={t.question.deleteName(number)}
+                className={menu.item}
                 question={t.question.deleteQuestion}
                 confirm={t.question.deleteConfirm}
                 disabled={action.pending}
@@ -97,11 +108,9 @@ export function QuestionItem({ question, number, categoryId, kind, lang, save, a
                 }
               />
             </div>
-          </>
-        )}
-        {action.error && <p className={ui.error} role="alert">{t.notSaved(t.message(action.error))}</p>}
-        {ask && onAsk && <AskNote about="question" ask={ask} onChange={onAsk} />}
-      </div>
+          </Menu>
+        </div>
+      )}
     </li>
   );
 }

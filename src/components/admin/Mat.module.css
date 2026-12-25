@@ -4,8 +4,14 @@
   /* the printed ring just inside the edge of a mat */
   outline: 2px solid var(--on-ground); outline-offset: -6px; line-height: 1;
 }
+.large { --size: clamp(5.25rem, 11vw, 7rem); }
 .medium { --size: 4.25rem; }
 .small { --size: 3.75rem; }
 .number { font-family: var(--font-display); font-size: calc(var(--size) * 0.36); }
 .kind { font-size: 0.7rem; font-weight: 700; margin-top: 1px; }
+.large .kind { font-size: 0.95rem; }
 .small .kind { font-size: 0.6rem; }
+/* too small for the kind to be read */
+.tiny { --size: 2.5rem; outline-width: 1.5px; outline-offset: -4px; }
+.tiny .number { font-size: 1.05rem; }
+.tiny .kind { display: none; }

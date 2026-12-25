@@ -13,6 +13,7 @@ import { Field } from "./Field";
 import { InlineForm } from "./InlineForm";
 import { useStrings } from "./Language";
 import type { Save } from "./QuizScreen";
+import { ReviewNav } from "./ReviewNav";
 import { Tiebreaker } from "./Tiebreaker";
 import { useAction } from "./useAction";
 import styles from "./review.module.css";
@@ -69,24 +70,30 @@ export function Review({ quiz, save, act, busy, error }: {
         <div className={ui.row}>
           {ready ? (
             <>
-              <Link className={ui.primary} href={`/quiz/${quiz.id}/play`}>{strings.play}</Link>
-              <Link className={ui.primary} href={`/quiz/${quiz.id}/cards`}>{t.print}</Link>
+              <Link className={ui.button} href={`/quiz/${quiz.id}/cards`}>{t.print}</Link>
               <button type="button" className={ui.quiet} disabled={action.pending} onClick={() => action.run(() => save(() => ({ status: "review" })))}>
                 {t.backToReview}
               </button>
             </>
           ) : (
             <>
-              <button type="button" className={ui.primary} disabled={action.pending} onClick={() => action.run(() => save(() => ({ status: "ready" })))}>
-                {t.markReady}
-              </button>
               <Link className={ui.button} href={`/quiz/${quiz.id}/play`}>{t.previewSlides}</Link>
               <Link className={ui.button} href={`/quiz/${quiz.id}/cards`}>{t.previewCards}</Link>
             </>
           )}
         </div>
-        {action.error && <p className={ui.error} role="alert">{strings.message(action.error)}</p>}
       </header>
+
+      <ReviewNav categories={quiz.categories} lang={lang}>
+        {ready ? (
+          <Link className={ui.primary} href={`/quiz/${quiz.id}/play`}>{strings.play}</Link>
+        ) : (
+          <button type="button" className={ui.primary} disabled={action.pending} onClick={() => action.run(() => save(() => ({ status: "ready" })))}>
+            {t.markReady}
+          </button>
+        )}
+        {action.error && <p className={ui.fieldError} role="alert">{strings.message(action.error)}</p>}
+      </ReviewNav>
 
       <div className={styles.notices}>
         {error && <p className={ui.error} role="alert">{strings.message(error)}</p>}

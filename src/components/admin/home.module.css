@@ -1,21 +1,40 @@
 .header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
 .header p { margin-top: 0.4rem; font-size: 1.1rem; max-width: 36rem; }
-.list { display: grid; gap: 0.75rem; }
-.quiz { background: var(--paper); border-radius: 6px; padding: clamp(1rem, 3vw, 1.5rem); display: grid; gap: 0.75rem; }
-.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
-.head h2 { min-width: 0; }
-.head a { text-decoration: none; }
-.head a:hover { text-decoration: underline; }
-.state { font-weight: 700; border: 2px solid var(--ink); border-radius: 999px; padding: 0 0.75rem; white-space: nowrap; }
+/* The newest quiz: an ink table with its mats thrown on it, like the title slide. */
+.featured { background: var(--ink); color: var(--paper); border-radius: 6px; padding: clamp(1.25rem, 4vw, 2.5rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 2.25rem); }
+.intro { display: grid; justify-items: start; gap: 0.6rem; }
+.featured .intro h2 { font-size: clamp(2.25rem, 7.5vw, 4.25rem); line-height: 1.02; }
+.featured a:focus-visible, .featured button:focus-visible { outline-color: var(--paper); }
+.featured h2 a, .head a { text-decoration: none; }
+.featured h2 a:hover, .head a:hover { text-decoration: underline; text-decoration-thickness: 0.06em; }
+.table { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(5.5rem, 14vw, 8rem), 1fr)); gap: 1.5rem 1rem; }
+.table li { display: grid; justify-items: start; align-content: start; gap: 0.7rem; font-weight: 600; line-height: 1.25; }
+.table li > :first-child { rotate: -7deg; }
+.table li:nth-child(3n + 2) > :first-child { rotate: 5deg; translate: 0 0.3rem; }
+.table li:nth-child(3n) > :first-child { rotate: -2deg; translate: 0 -0.2rem; }
+.table li > :last-child { min-width: 0; max-width: 100%; }
+.featured .main { background: var(--lager); border-color: var(--lager); color: var(--ink); }
+.featured .main:hover { background: var(--paper); border-color: var(--paper); }
+.featured .delete > button, .featured .reuse { color: var(--paper); }
+.featured .delete [role="group"] button:focus-visible { outline-color: var(--ink); }
+.delete { margin-left: auto; }
+
+.others { margin-top: 2.5rem; }
+.others h2 { margin-bottom: 0.75rem; }
+.list { background: var(--paper); border-radius: 6px; padding-inline: clamp(1rem, 3vw, 1.5rem); }
+.quiz { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 1.1rem; }
+.quiz + .quiz { border-top: 1px solid var(--line); }
+.about { flex: 1 1 20rem; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; line-height: 1.35; }
+.summary p { flex: 1 1 14rem; }
+.rowActions { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; margin-left: auto; }
+.state { font-weight: 700; font-size: 0.9rem; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 0 0.7rem; white-space: nowrap; }
 .generating { background: var(--sky); }
 .review { background: var(--lager); }
-.ready { background: var(--bottle); border-color: var(--bottle); color: var(--paper); }
-.failed { background: var(--paper); border-color: var(--danger); color: var(--danger); }
-.categories { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
-.categories li { display: flex; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%; font-weight: 600; }
-.categories li > span:last-child { min-width: 0; max-width: 18rem; }
-.delete { margin-left: auto; }
+.state.ready { background: var(--bottle); border-color: var(--bottle); color: var(--paper); }
+.state.failed { background: var(--paper); border-color: var(--danger); color: var(--danger); }
 .empty { display: grid; gap: 1rem; justify-items: start; }
 .empty p { max-width: 34rem; }
-.mats { display: flex; }
-.mats > * + * { margin-left: -0.75rem; }
+.mats { display: flex; flex-wrap: wrap; min-width: 0; padding-left: 0.75rem; }
+.mats > * { margin-left: -0.75rem; }

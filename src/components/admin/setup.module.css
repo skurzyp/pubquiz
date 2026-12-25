@@ -1,19 +1,28 @@
-.form { display: grid; gap: 0.75rem; max-width: 46rem; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+@media (min-width: 60rem) {
+  .form { grid-template-columns: minmax(0, 1fr) 23rem; }
+  .form .evening { position: sticky; top: 1rem; padding: 1.5rem; }
+}
+.evening { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.25rem 1rem; align-items: end; }
 .part { display: grid; gap: 1.25rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 20rem; }
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .choices legend { margin-bottom: 0.35rem; }
-.choice { display: flex; gap: 0.6rem; align-items: flex-start; border: 2px solid var(--line); border-radius: 4px; padding: 0.55rem 0.8rem; cursor: pointer; }
+.choice { flex: 1 1 9rem; display: flex; gap: 0.6rem; align-items: flex-start; border: 2px solid var(--line); border-radius: 4px; padding: 0.55rem 0.8rem; cursor: pointer; }
 .choice:has(input:checked) { border-color: var(--ink); background: var(--table); }
 .choice input { accent-color: var(--ink); width: 1.1rem; height: 1.1rem; margin: 0.2rem 0 0; }
 .choice span > span { display: block; }
-.steppers { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+.steppers { display: grid; gap: 0.5rem; }
+.count { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; }
+.count > label { flex: 1 1 7rem; line-height: 1.25; }
+.count > :nth-child(3) { flex-basis: 100%; }
 .stepper { display: flex; gap: 0.35rem; }
-.stepper button { min-width: 2.75rem; font-size: 1.35rem; }
-.stepper input { width: 4.5rem; text-align: center; appearance: textfield; }
+.stepper button { min-width: 2.75rem; padding-inline: 0; font-size: 1.35rem; }
+.stepper input { width: 3.25rem; text-align: center; appearance: textfield; }
 .stepper input::-webkit-inner-spin-button { appearance: none; }
-.preview { background: var(--table); border-radius: 6px; padding: 1rem; display: grid; gap: 1rem; }
-.rounds { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
-.rounds li { display: grid; gap: 0.4rem; }
-.roundName { font-weight: 700; }
-.mats { display: flex; gap: 0.4rem; }
+.preview { background: var(--ink); color: var(--paper); border-radius: 6px; padding: 1rem; display: grid; gap: 0.9rem; }
+.rounds { display: grid; gap: 0.6rem; }
+.rounds li { display: flex; align-items: center; gap: 0.75rem; }
+.roundName { flex: 0 0 4.5rem; white-space: nowrap; font-family: var(--font-display); line-height: 1.15; }
+.mats { display: flex; gap: 0.35rem; }

@@ -83,15 +83,17 @@ export function SetupForm({ from }: { from: Setup | null }) {
           label={t.group}
           {...bind("group")}
           multiline
-          rows={4}
+          rows={3}
           placeholder={t.groupExample}
         />
         <div className={styles.pair}>
           <Field label={t.ageFrom} {...bind("ageFrom")} type="number" inputMode="numeric" min={5} max={110} />
           <Field label={t.ageTo} {...bind("ageTo")} type="number" inputMode="numeric" min={5} max={110} />
         </div>
-        <Field label={t.interests} hint={t.interestsHint} {...bind("interests")} multiline rows={2} placeholder={t.interestsExample} />
-        <Field label={t.avoid} {...bind("avoid")} multiline rows={2} placeholder={t.avoidExample} />
+        <div className={styles.columns}>
+          <Field label={t.interests} hint={t.interestsHint} {...bind("interests")} multiline rows={2} placeholder={t.interestsExample} />
+          <Field label={t.avoid} {...bind("avoid")} multiline rows={2} placeholder={t.avoidExample} />
+        </div>
         <fieldset className={styles.choices}>
           <legend className={ui.label}>{t.difficulty}</legend>
           {LEVELS.map((value) => (
@@ -112,7 +114,7 @@ export function SetupForm({ from }: { from: Setup | null }) {
         </fieldset>
       </section>
 
-      <section className={`${ui.sheet} ${styles.part}`} aria-labelledby="what">
+      <section className={`${ui.sheet} ${styles.evening}`} aria-labelledby="what">
         <h2 id="what">{t.what}</h2>
         <div className={styles.steppers}>
           <Stepper label={t.categoryCount} {...bind("categoryCount")} min={1} max={12} />
@@ -121,13 +123,10 @@ export function SetupForm({ from }: { from: Setup | null }) {
           <Stepper label={t.questionsPerCategory} {...bind("questionsPerCategory")} min={3} max={8} />
         </div>
         <Preview values={values} />
-      </section>
-
-      {failure && <p className={ui.error} role="alert">{strings.message(failure)}</p>}
-      {tried && !checked.setup && <p className={ui.error} role="alert">{t.fix}</p>}
-      <div>
+        {failure && <p className={ui.error} role="alert">{strings.message(failure)}</p>}
+        {tried && !checked.setup && <p className={ui.error} role="alert">{t.fix}</p>}
         <button className={ui.primary} disabled={sending}>{sending ? strings.sending : t.submit}</button>
-      </div>
+      </section>
     </form>
   );
 }
@@ -138,7 +137,7 @@ function Stepper({ label, value, onValue, error, min, max }: { label: string; va
   const n = toNumber(value);
   const step = (by: number) => onValue(String(Number.isFinite(n) ? Math.min(max, Math.max(min, n + by)) : min));
   return (
-    <div className={ui.field}>
+    <div className={styles.count}>
       <label className={ui.label} htmlFor={id}>{label}</label>
       <div className={styles.stepper}>
         <button type="button" className={ui.button} aria-label={t.fewer(label)} disabled={n <= min} onClick={() => step(-1)}>−</button>

@@ -1,0 +1,9 @@
+.clip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; justify-items: start; justify-self: stretch; }
+.clip figcaption { font-size: 0.9rem; font-weight: 600; }
+.clip audio { width: min(100%, 22rem); }
+.video { width: min(100%, 28rem); aspect-ratio: 16 / 9; border: 0; border-radius: 4px; }
+.editor { display: grid; gap: 0.75rem; border-top: 2px solid var(--line); padding-top: 0.75rem; }
+.editor legend { float: left; width: 100%; }
+.editor legend + * { clear: both; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; }
+.wide { grid-column: 1 / -1; }

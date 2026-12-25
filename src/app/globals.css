@@ -1,0 +1,32 @@
+/* Look: a set of printed beer mats. Flat ink colours, one fat display face, round mats. */
+:root {
+  --ink: #1f1650;
+  --ink-soft: #5a5380;
+  --paper: #ffffff;
+  --table: #eceaf6;
+  --line: #cfcae6;
+  --lager: #ffc42e;
+  --cherry: #d92b4b;
+  --bottle: #0a7a62;
+  --sky: #a5d8f7;
+  --danger: #b3173a;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-schibsted), system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--table); color: var(--ink); font-family: var(--font-body); font-size: 1rem; line-height: 1.5; }
+h1, h2, h3, p, ul, ol, figure, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { text-wrap: balance; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

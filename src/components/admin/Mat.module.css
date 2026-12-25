@@ -1,17 +1,23 @@
 .mat {
-  flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-  width: var(--size); height: var(--size); border-radius: 50%; background: var(--ground); color: var(--on-ground);
-  /* the printed ring just inside the edge of a mat */
-  outline: 2px solid var(--on-ground); outline-offset: -6px; line-height: 1;
+  position: relative; flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  width: var(--size); height: var(--size); border-radius: 50%; background: var(--ground); color: var(--on-ground); line-height: 1;
 }
-.large { --size: clamp(5.25rem, 11vw, 7rem); }
-.medium { --size: 4.25rem; }
-.small { --size: 3.75rem; }
-.number { font-family: var(--font-display); font-size: calc(var(--size) * 0.36); }
-.kind { font-size: 0.7rem; font-weight: 700; margin-top: 1px; }
-.large .kind { font-size: 0.95rem; }
-.small .kind { font-size: 0.6rem; }
+/* Every size has its own drawing, so that a dot is always two pixels. */
+.mat::before { content: ""; position: absolute; inset: 0; background: var(--shade); mask: var(--dots) 0 0 / 100% 100%; image-rendering: pixelated; }
+/* the printed ring just inside the edge of a mat */
+.mat::after { content: ""; position: absolute; inset: 4px; border: 2px solid currentColor; border-radius: 50%; }
+.mat > * { position: relative; }
+.large { --size: 5.5rem; --dots: url("/dither/ball-44.png"); }
+@media (min-width: 48rem) { .large { --size: 7rem; --dots: url("/dither/ball-56.png"); } }
+.medium { --size: 4rem; --dots: url("/dither/ball-32.png"); }
+.small { --size: 3.5rem; --dots: url("/dither/ball-28.png"); }
+.number { font-family: var(--font-display); font-weight: 700; font-size: calc(var(--size) * 0.5); line-height: 0.85; }
+.kind { display: flex; font-size: 0.95rem; font-weight: 700; margin-top: 1px; }
+.large .kind { font-size: 0.75rem; }
+@media (min-width: 48rem) { .large .kind { font-size: 0.95rem; } }
+.small .kind { font-size: 0.85rem; }
 /* too small for the kind to be read */
-.tiny { --size: 2.5rem; outline-width: 1.5px; outline-offset: -4px; }
-.tiny .number { font-size: 1.05rem; }
+.tiny { --size: 2.5rem; --dots: url("/dither/ball-20.png"); }
+.tiny::after { inset: 2px; border-width: 1.5px; }
+.tiny .number { font-size: 1.5rem; }
 .tiny .kind { display: none; }

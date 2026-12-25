@@ -44,6 +44,8 @@ The PL/ENG switch in the corner changes the app around the quiz and is remembere
 - `src/lib/store.ts`: quizzes as JSON files. The only module that knows where they live.
 - `src/lib/engine/`: plan, write, fact-check with web search, find clips, revise.
 - `src/components/admin`, `play`, `cards`: the three faces of the app.
+- `src/components/motion`: all animation, with anime.js. It stays still for people who ask for reduced motion.
+- `public/dither`: the dithered artwork, drawn by `node scripts/dither.mjs`.
 
 Checks: `npm test`, `npm run typecheck`, `npm run build`.
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { printDown } from "@/components/motion/motion";
 import { useStrings } from "./Language";
 import styles from "./Menu.module.css";
 import ui from "./ui.module.css";
@@ -49,7 +50,7 @@ export function Menu({ name, className = ui.quiet, children }: { name: string; c
       <button ref={toggle} type="button" className={className} aria-expanded={open} aria-label={name} onClick={() => setOpen(!open)}>
         {t.more}
       </button>
-      {open && <div className={styles.panel} role="group" aria-label={name} onClick={(event) => choose(event.target as Element)}>{children}</div>}
+      {open && <div ref={printDown} className={styles.panel} role="group" aria-label={name} onClick={(event) => choose(event.target as Element)}>{children}</div>}
     </div>
   );
 }

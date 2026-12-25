@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, Schibsted_Grotesk } from "next/font/google";
+import { Handjet, Schibsted_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/components/admin/Language";
 import { getStrings, uiLanguage } from "@/components/admin/language.server";
 import "./globals.css";
 
-const display = Fraunces({ weight: "900", subsets: ["latin", "latin-ext"], variable: "--font-fraunces" });
+const display = Handjet({ subsets: ["latin", "latin-ext"], variable: "--font-handjet" });
 const body = Schibsted_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-schibsted" });
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react";
+import { useDissolve } from "@/components/motion/dissolve";
+import { play, thump } from "@/components/motion/motion";
 import { buildDeck, clamp, next, previous, type Position, type Slide } from "@/lib/deck";
 import type { Quiz } from "@/lib/types";
 import { Icon, type IconName } from "./Icon";
@@ -60,6 +62,12 @@ export function Presenter({ quiz }: { quiz: Quiz }) {
       // Not remembering the position is harmless.
     }
   }, [saved, storageKey]);
+
+  const { stage, canvas } = useDissolve(saved?.slide ?? null);
+  const clock = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (timer !== null && timer <= 10) return play(clock.current, thump);
+  }, [timer]);
 
   useEffect(() => {
     if (timer === null) return;
@@ -140,13 +148,14 @@ export function Presenter({ quiz }: { quiz: Quiz }) {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <div className={styles.stage} data-slide={slide.type} data-position={`${pos.slide}.${pos.step}`} data-ready={saved !== null}>
+      <div ref={stage} className={styles.stage} data-slide={slide.type} data-position={`${pos.slide}.${pos.step}`} data-ready={saved !== null}>
         <SlideView key={pos.slide} slide={slide} step={pos.step} quiz={shown} t={t} />
       </div>
+      <canvas ref={canvas} className={styles.dissolve} hidden />
       {preload && <audio key={preload} src={preload} preload="auto" />}
 
       {timer !== null && (
-        <div className={`${styles.timer} ${timer <= 10 ? styles.urgent : ""}`} role="timer">
+        <div ref={clock} className={`${styles.timer} ${timer <= 10 ? styles.urgent : ""}`} role="timer">
           {timer > 0 ? timer : t.timeUp}
         </div>
       )}

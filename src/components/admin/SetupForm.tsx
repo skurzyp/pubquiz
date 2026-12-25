@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { play, toss } from "@/components/motion/motion";
 import { CATEGORIES_PER_ROUND, SetupSchema, type CategoryKind, type Setup } from "@/lib/types";
 import { roundsOf } from "@/lib/deck";
 import { api, messageOf } from "./api";
@@ -160,6 +161,19 @@ function Preview({ values }: { values: Values }) {
   const fits =
     [total, music, film, questions].every(Number.isInteger) &&
     total >= 1 && total <= 12 && music >= 0 && film >= 0 && music + film <= total && questions >= 3 && questions <= 8;
+
+  // Toss down only the mats that a change of the counts has added or turned into another kind.
+  const root = useRef<HTMLDivElement>(null);
+  const laid = useRef<(string | null)[]>(null);
+  useLayoutEffect(() => {
+    const mats = [...(root.current?.querySelectorAll('[role="img"]') ?? [])];
+    const names = mats.map((mat) => mat.getAttribute("aria-label"));
+    const before = laid.current;
+    laid.current = names;
+    const changed = before ? mats.filter((_, i) => names[i] !== before[i]) : [];
+    if (changed.length) return play(changed, { ...toss, delay: (_: unknown, i = 0) => Math.min(i, 6) * 30 });
+  }, [fits, total, music, film]);
+
   if (!fits) return <p className={ui.notice}>{t.noPreview}</p>;
 
   // Spreads music and film through the evening; the agent sets the final order.
@@ -175,7 +189,7 @@ function Preview({ values }: { values: Values }) {
   const minutes = Math.round((total * questions * 2 + rounds.length * 5) / 5) * 5;
   const length = minutes < 60 ? t.minutes(minutes) : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
   return (
-    <div className={styles.preview} aria-live="polite">
+    <div ref={root} className={styles.preview} aria-live="polite">
       <ol className={styles.rounds}>
         {rounds.map((round, r) => (
           <li key={r}>

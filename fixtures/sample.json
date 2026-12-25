@@ -1,0 +1,257 @@
+{
+  "id": "sample",
+  "createdAt": "2026-12-25T12:00:00.000Z",
+  "updatedAt": "2026-12-25T12:00:00.000Z",
+  "status": "review",
+  "setup": {
+    "title": "Quiz u Ani i Tomka",
+    "language": "pl",
+    "group": "Dwanaścioro znajomych ze studiów, spotkanie świąteczne.",
+    "ageFrom": 28,
+    "ageTo": 38,
+    "interests": "góry, planszówki, seriale",
+    "avoid": "piłka nożna",
+    "difficulty": "medium",
+    "categoryCount": 4,
+    "musicCount": 1,
+    "filmCount": 1,
+    "questionsPerCategory": 5
+  },
+  "pass": 1,
+  "previous": null,
+  "progress": null,
+  "error": null,
+  "categories": [
+    {
+      "id": "c1",
+      "kind": "text",
+      "title": "Kuchnia bez przepisu",
+      "blurb": "Podaj nazwę dania, składnika lub kraju.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "Z jakiego kraju pochodzi zupa pho?",
+          "answer": "Wietnam",
+          "funFact": "Pho je się tam najczęściej na śniadanie.",
+          "accept": [],
+          "media": null
+        },
+        {
+          "id": "q2",
+          "prompt": "Jaka przyprawa jest najdroższa na świecie w przeliczeniu na wagę?",
+          "answer": "Szafran",
+          "funFact": "Na kilogram potrzeba około 150 tysięcy kwiatów krokusa.",
+          "accept": [],
+          "media": null
+        },
+        {
+          "id": "q3",
+          "prompt": "Z jakiego warzywa robi się tradycyjnie tzatziki?",
+          "answer": "Ogórek",
+          "funFact": "Podobny turecki sos to cacık.",
+          "accept": [],
+          "media": null
+        },
+        {
+          "id": "q4",
+          "prompt": "Jak nazywa się włoski ser, który jest podstawą tiramisu?",
+          "answer": "Mascarpone",
+          "funFact": "Tiramisu znaczy dosłownie „podnieś mnie”.",
+          "accept": [],
+          "media": null
+        },
+        {
+          "id": "q5",
+          "prompt": "Które zboże jest podstawą sake?",
+          "answer": "Ryż",
+          "funFact": "Sake warzy się bardziej jak piwo niż wino.",
+          "accept": [],
+          "media": null
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "kind": "music",
+      "title": "Refren znasz na pewno",
+      "blurb": "Podaj wykonawcę i tytuł.",
+      "questions": [
+        {
+          "id": "q6",
+          "prompt": "Kto wykonuje ten utwór i jaki ma tytuł?",
+          "answer": "ABBA – Dancing Queen",
+          "funFact": "Jedyny numer jeden zespołu w USA.",
+          "accept": [],
+          "media": {
+            "provider": "itunes",
+            "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ec/b1/63/ecb163bc-aff2-4dd2-d40b-c044f0b9fa4d/mzaf_4358783485405794088.plus.aac.p.m4a",
+            "trackTitle": "Dancing Queen",
+            "artist": "ABBA",
+            "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/60/f8/a6/60f8a6bc-e875-238d-f2f8-f34a6034e6d2/14UMGIM07615.rgb.jpg/600x600bb.jpg"
+          }
+        },
+        {
+          "id": "q7",
+          "prompt": "Kto wykonuje ten utwór i jaki ma tytuł?",
+          "answer": "Queen – Don't Stop Me Now",
+          "funFact": "Powstał na płytę Jazz z 1978 roku.",
+          "accept": [],
+          "media": {
+            "provider": "itunes",
+            "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d6/bd/dd/d6bdddbf-7bc4-b196-44f7-d50145be1969/mzaf_2984482739834209550.plus.aac.p.m4a",
+            "trackTitle": "Don't Stop Me Now",
+            "artist": "Queen",
+            "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f4/42/ae/f442aeba-0de2-f4b5-e5a0-75286bef1f6e/602527584232.jpg/600x600bb.jpg"
+          }
+        },
+        {
+          "id": "q8",
+          "prompt": "Kto wykonuje ten utwór i jaki ma tytuł?",
+          "answer": "Dawid Podsiadło – Małomiasteczkowy",
+          "funFact": "Tytułowy singiel z płyty z 2018 roku.",
+          "accept": [],
+          "media": {
+            "provider": "itunes",
+            "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e2/a2/5f/e2a25fd8-1934-3175-5476-1eb4d9ebff8c/mzaf_17050700183534342286.plus.aac.p.m4a",
+            "trackTitle": "Małomiasteczkowy",
+            "artist": "Dawid Podsiadło",
+            "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/1f/a1/9a/1fa19ae4-33ff-3edd-c5c8-a7231079cb9f/886447137482.jpg/600x600bb.jpg"
+          }
+        },
+        {
+          "id": "q9",
+          "prompt": "Kto wykonuje ten utwór i jaki ma tytuł?",
+          "answer": "a-ha – Take On Me",
+          "funFact": "Teledysk łączy film z animacją ołówkową.",
+          "accept": [],
+          "media": {
+            "provider": "itunes",
+            "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f2/03/4f/f2034f41-707f-7111-bc63-e5d3cf7f2240/mzaf_17215043934336702540.plus.aac.p.m4a",
+            "trackTitle": "Take On Me",
+            "artist": "a-ha",
+            "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/c6/e1/c8/mzi.ixgzfcmc.jpg/600x600bb.jpg"
+          }
+        },
+        {
+          "id": "q10",
+          "prompt": "Kto wykonuje ten utwór i jaki ma tytuł?",
+          "answer": "Toto – Africa",
+          "funFact": "W Namibii powstała instalacja, która grała tę piosenkę w kółko.",
+          "accept": [],
+          "media": {
+            "provider": "itunes",
+            "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/3d/07/bb3d07a3-b3af-2c99-5c9f-eb72796268c2/mzaf_11871467005041854011.plus.aac.p.m4a",
+            "trackTitle": "Africa",
+            "artist": "Toto",
+            "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/69/ce/d2/69ced240-07a7-2a04-bbab-2afbacf30809/074643772822.jpg/600x600bb.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "kind": "text",
+      "title": "Mapa z plamą po kawie",
+      "blurb": "Państwa, miasta, rzeki.",
+      "questions": [
+        {
+          "id": "q11",
+          "prompt": "Jakie państwo ma najwięcej sąsiadów lądowych, na równi z Rosją: aż czternastu?",
+          "answer": "Chiny",
+          "funFact": "Graniczą między innymi z Afganistanem przez wąski korytarz wachański.",
+          "accept": [
+            "Chińska Republika Ludowa"
+          ],
+          "media": null
+        },
+        {
+          "id": "q12",
+          "prompt": "Nad jaką rzeką leży Budapeszt?",
+          "answer": "Dunaj",
+          "funFact": "Dunaj przepływa przez cztery stolice.",
+          "accept": [],
+          "media": null
+        },
+        {
+          "id": "q13",
+          "prompt": "Jak nazywa się stolica Australii?",
+          "answer": "Canberra",
+          "funFact": "Powstała jako kompromis między Sydney a Melbourne.",
+          "accept": [],
+          "media": null
+        },
+        {
+          "id": "q14",
+          "prompt": "Które polskie miasto leży nad Brdą i ma słynne spichrze?",
+          "answer": "Bydgoszcz",
+          "funFact": "Spichrze widnieją w logo miasta.",
+          "accept": [],
+          "media": null
+        },
+        {
+          "id": "q15",
+          "prompt": "Jaki jest najmniejszy kontynent?",
+          "answer": "Australia",
+          "funFact": "Jest mniejsza od samej Brazylii.",
+          "accept": [
+            "Australia i Oceania"
+          ],
+          "media": null
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "kind": "film",
+      "title": "Kadr i nic więcej",
+      "blurb": "Podaj tytuł filmu.",
+      "questions": [
+        {
+          "id": "q16",
+          "prompt": "Z jakiego filmu pochodzi ta scena?",
+          "answer": "Władca Pierścieni: Drużyna Pierścienia",
+          "funFact": "Część tytułu po dwukropku nie jest wymagana.",
+          "accept": [
+            "Władca Pierścieni"
+          ],
+          "media": {
+            "provider": "youtube",
+            "videoId": "dQw4w9WgXcQ",
+            "startSec": 10,
+            "endSec": 30,
+            "title": "placeholder clip"
+          }
+        },
+        {
+          "id": "q17",
+          "prompt": "Z jakiego filmu pochodzi ta muzyka?",
+          "answer": "Park Jurajski",
+          "funFact": "Muzykę napisał John Williams.",
+          "accept": [
+            "Jurassic Park"
+          ],
+          "media": {
+            "provider": "itunes",
+            "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/49/b7/bf/49b7bfcd-b731-b3ac-b9cf-30070de8be4c/mzaf_4181987513800722957.plus.aac.p.m4a",
+            "trackTitle": "Theme From Jurassic Park",
+            "artist": "John Williams",
+            "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/20/32/59/20325990-9db9-3e82-9b14-a720cc886931/13UMGIM16239.rgb.jpg/600x600bb.jpg"
+          }
+        },
+        {
+          "id": "q18",
+          "prompt": "Z jakiego filmu pochodzi ta scena?",
+          "answer": "Miś",
+          "funFact": "Tu celowo brakuje klipu.",
+          "accept": [],
+          "media": null
+        }
+      ]
+    }
+  ],
+  "tiebreaker": {
+    "prompt": "Ile schodów prowadzi na szczyt Pałacu Kultury i Nauki, na taras widokowy na 30. piętrze?",
+    "answer": "Około 800",
+    "funFact": "Winda pokonuje tę trasę w 19 sekund."
+  }
+}

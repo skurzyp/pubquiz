@@ -1,0 +1,38 @@
+/* Sized in the slide's own unit, --u, like slides.module.css. */
+.board { position: absolute; inset: 0; --row: min(var(--u) * 9, (100cqh - var(--u) * 15.5) / var(--teams)); }
+.head { position: absolute; left: calc(var(--u) * 4); right: calc(var(--u) * 4); top: calc(var(--u) * 2.5); height: calc(var(--u) * 9.5); display: flex; justify-content: space-between; gap: calc(var(--u) * 4); }
+.head > div { flex: 1; min-width: 0; }
+.head h1 { font-size: calc(var(--u) * 5.6); white-space: nowrap; }
+.headline { height: calc(var(--u) * 3.6); margin-top: calc(var(--u) * 0.4); overflow: hidden; font-weight: 700; font-size: calc(var(--u) * var(--fit, 1) * 2.5); white-space: nowrap; color: var(--lager); }
+.headline > span { display: inline-block; }
+.legend { flex: 0 1 auto; max-width: 48%; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 0.5); font-size: calc(var(--u) * 1.9); line-height: 1.2; }
+.legend li { display: flex; align-items: center; gap: 0.6em; }
+.legend span { flex: none; display: grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; font-family: var(--font-display); font-weight: 700; font-size: 1.1em; line-height: 1; }
+.legend strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.strips { position: absolute; left: calc(var(--u) * 4); right: calc(var(--u) * 4); top: calc(var(--u) * 13.5); bottom: calc(var(--u) * 2); height: calc(var(--row) * var(--teams)); margin-block: auto; }
+/* A paper strip per team. --place, --lift and the bars' --points are moved by motion/standings.ts. */
+.strip {
+  --height: calc(var(--row) * 0.86);
+  position: absolute; left: 0; right: 0; top: 0; height: var(--height); display: flex; align-items: center;
+  background: var(--paper); color: var(--ink);
+  transform: translateY(calc(var(--place) * var(--row))) scale(calc(1 + var(--lift, 0) * 0.035));
+  box-shadow: calc(var(--lift, 0) * var(--u) * 0.6) calc(var(--lift, 0) * var(--u) * 0.6) 0 var(--ink-shade);
+}
+.rank { flex: none; width: calc(var(--u) * 7); align-self: stretch; display: grid; place-items: center; background: var(--line); font-family: var(--font-display); font-weight: 700; font-size: calc(var(--height) * 0.82); line-height: 1; }
+.name { flex: none; width: calc(var(--u) * 27); align-self: stretch; display: flex; align-items: center; padding-inline: calc(var(--u) * 1.4); font-weight: 800; font-size: min(var(--u) * 2.5, var(--height) * 0.4); line-height: 1.2; }
+.name > span { min-width: 0; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+/* Worn askew on the corner of the strip. */
+.crown { position: absolute; left: -0.55em; top: -0.45em; visibility: hidden; color: var(--cherry); font-size: min(var(--u) * 4, var(--height) * 0.85); rotate: -20deg; }
+.strip[data-leading="true"] .rank, .strip[data-leading="true"] .name { background: var(--lager); }
+.strip[data-leading="true"] .crown { visibility: visible; }
+.bars { flex: 1; min-width: 0; align-self: stretch; display: flex; margin-left: calc(var(--u) * 1); padding-block: calc(var(--height) * 0.16); }
+.bars > span {
+  flex: none; width: calc(var(--points) / var(--scale) * 100%); display: grid; place-items: center; overflow: hidden;
+  background: var(--ground); color: var(--on); font-family: var(--font-display); font-weight: 700; font-size: min(var(--u) * 3.4, var(--height) * 0.6); line-height: 1;
+}
+/* Rounds already seen step back into dots. */
+.bars > .earlier { background: conic-gradient(var(--shade) 25%, transparent 0 50%, var(--shade) 0 75%, transparent 0) 0 0 / 6px 6px var(--ground); }
+/* In the text face: the dotted zero looks like an eight, which is no way to announce a score. */
+.total { flex: none; width: calc(var(--u) * 8.5); text-align: center; font-weight: 800; letter-spacing: -0.03em; font-size: calc(var(--height) * 0.72); line-height: 1; font-variant-numeric: tabular-nums; }
+.confetti { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }

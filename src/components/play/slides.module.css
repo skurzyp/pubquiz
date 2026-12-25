@@ -40,6 +40,9 @@
 
 .notice .titleBox { left: calc(var(--u) * 6); top: 8%; bottom: 14%; width: calc(var(--u) * 55); }
 .notice .foot { right: auto; left: calc(var(--u) * 6); text-align: left; }
+.enterScores { align-self: flex-start; padding: 0.35em 0.9em; background: var(--lager); color: var(--ink); font-size: calc(var(--u) * 2.6); font-weight: 800; line-height: 1.2; text-decoration: none; }
+.enterScores:hover { background: conic-gradient(var(--lager-shade) 25%, transparent 0 50%, var(--lager-shade) 0 75%, transparent 0) 0 0 / 4px 4px var(--lager); }
+.enterScores:focus-visible { outline-color: var(--paper); }
 .noticeMat { width: calc(var(--u) * 46); right: calc(var(--u) * -12); top: calc(50% - var(--u) * 23); }
 .noticeMat .matFace { inset: 0 calc(var(--u) * 10) 0 calc(var(--u) * 2); }
 

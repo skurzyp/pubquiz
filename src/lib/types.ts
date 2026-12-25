@@ -3,6 +3,8 @@ import { z } from "zod";
 /** Shared contract between the engine, the admin UI and the presenter. */
 
 export const CATEGORIES_PER_ROUND = 3;
+/** As many as still fit on the results slide. */
+export const MAX_TEAMS = 12;
 
 export const SetupSchema = z
   .object({
@@ -83,6 +85,31 @@ export const TiebreakerSchema = z.object({
 });
 export type Tiebreaker = z.infer<typeof TiebreakerSchema>;
 
+export const TeamSchema = z.object({ id: z.string().min(1).max(64), name: z.string().trim().min(1).max(40) });
+export type Team = z.infer<typeof TeamSchema>;
+
+/** Points by category id, then team id. */
+const PointsSchema = z.record(z.string(), z.record(z.string(), z.number().int().min(0)));
+
+export interface Scores {
+  teams: Team[];
+  /** A category is here once the organiser has sent in its round. */
+  points: z.infer<typeof PointsSchema>;
+}
+
+/** Body of PATCH /api/quizzes/[id]/scores. */
+export const ScoresPatchSchema = z.object({
+  /** Adds a team, or renames the one with this id. */
+  team: TeamSchema.optional(),
+  /** Id of a team to remove, with its points. */
+  removeTeam: z.string().optional(),
+  /** Only the points that are new or different. */
+  points: PointsSchema.optional(),
+  /** Forgets all points, for a fresh start with the same teams. */
+  clear: z.literal(true).optional(),
+});
+export type ScoresPatch = z.infer<typeof ScoresPatchSchema>;
+
 /** Everything the admin asks for in one go before sending the quiz back to the agent. */
 export const RevisionSchema = z.object({
   /** Feedback on the quiz as a whole. */
@@ -136,6 +163,8 @@ export interface Quiz extends QuizContent {
   previous: QuizContent | null;
   progress: Progress | null;
   error: string | null;
+  /** Missing until the organiser enters the teams. */
+  scores?: Scores;
 }
 
 export interface QuizSummary {

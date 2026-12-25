@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { printUp } from "@/components/motion/motion";
+import { ScoresLink } from "@/components/ScoresLink";
 import { roundsOf } from "@/lib/deck";
 import { CATEGORIES_PER_ROUND, type Quiz } from "@/lib/types";
 import { api } from "./api";
@@ -92,6 +93,7 @@ export function Review({ quiz, save, act, busy, error }: {
           {ready ? (
             <>
               <Link className={ui.button} href={`/quiz/${quiz.id}/cards`}>{t.print}</Link>
+              <ScoresLink quizId={quiz.id} className={ui.button}>{strings.scores.open}</ScoresLink>
               <button type="button" className={ui.quiet} disabled={action.pending} onClick={() => action.run(() => save(() => ({ status: "review" })))}>
                 {t.backToReview}
               </button>

@@ -3,7 +3,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import { useDissolve } from "@/components/motion/dissolve";
 import { play, thump } from "@/components/motion/motion";
-import { buildDeck, clamp, next, previous, type Position, type Slide } from "@/lib/deck";
+import { openScores } from "@/components/ScoresLink";
+import { useScores } from "@/components/useScores";
+import { buildDeck, clamp, next, positionKey, previous, type Position, type Slide } from "@/lib/deck";
+import { NO_SCORES } from "@/lib/scores";
 import type { Quiz } from "@/lib/types";
 import { Icon, type IconName } from "./Icon";
 import { SlideView } from "./Slides";
@@ -17,10 +20,13 @@ export function Presenter({ quiz }: { quiz: Quiz }) {
   const t = stringsFor(quiz.setup.language);
   const shown = useMemo(() => typeset(quiz), [quiz]);
   const deck = useMemo(() => buildDeck(shown), [shown]);
-  const storageKey = `pubquiz:position:${quiz.id}`;
+  const storageKey = positionKey(quiz.id);
   // Null until the remembered position is read, which only the browser can do.
   const [saved, setPos] = useState<Position | null>(null);
   const pos = saved ?? START;
+  const slide = deck[pos.slide];
+  // From the marking on: points may be sent in before the results slide is reached.
+  const [scores] = useScores(quiz.id, quiz.scores ?? NO_SCORES, slide.type === "answers" || slide.type === "scores");
   const [panel, setPanel] = useState<Panel>(null);
   const [timer, setTimer] = useState<number | null>(null);
   const [awake, setAwake] = useState(false);
@@ -93,6 +99,7 @@ export function Presenter({ quiz }: { quiz: Quiz }) {
       else if (["ArrowLeft", "PageUp", "Backspace"].includes(key)) action = back;
       else if (key === "p" || key === "k") action = toggleClip;
       else if (key === "t") action = toggleTimer;
+      else if (key === "r") action = () => openScores(quiz.id);
 
       if (!action) return;
       e.preventDefault();
@@ -127,7 +134,6 @@ export function Presenter({ quiz }: { quiz: Quiz }) {
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? forward : back)();
   };
 
-  const slide = deck[pos.slide];
   const upcoming = deck.slice(pos.slide + 1).find((s) => s.type === "question" && s.question.media?.provider === "itunes");
   const preload = upcoming?.type === "question" && upcoming.question.media?.provider === "itunes" ? upcoming.question.media.audioUrl : null;
 
@@ -149,7 +155,7 @@ export function Presenter({ quiz }: { quiz: Quiz }) {
       onTouchEnd={onTouchEnd}
     >
       <div ref={stage} className={styles.stage} data-slide={slide.type} data-position={`${pos.slide}.${pos.step}`} data-ready={saved !== null}>
-        <SlideView key={pos.slide} slide={slide} step={pos.step} quiz={shown} t={t} />
+        <SlideView key={pos.slide} slide={slide} step={pos.step} quiz={shown} scores={scores} t={t} />
       </div>
       <canvas ref={canvas} className={styles.dissolve} hidden />
       {preload && <audio key={preload} src={preload} preload="auto" />}
@@ -164,6 +170,7 @@ export function Presenter({ quiz }: { quiz: Quiz }) {
         {control("back", t.back, back)}
         {control("forward", t.forward, forward)}
         {control("timer", t.timer, toggleTimer)}
+        {control("scores", t.scoresPanel, () => openScores(quiz.id))}
         {control("overview", t.overview, () => setPanel("overview"))}
         {control("fullscreen", t.fullscreen, toggleFullscreen)}
         {control("help", t.help, () => setPanel("help"))}
@@ -203,6 +210,7 @@ function Overview({ deck, current, jump, quizId, t }: { deck: Slide[]; current: 
     if (s.type === "rules") return [{ index, label: t.rulesTitle }];
     if (s.type === "category") return [{ index, label: `${s.categoryIndex + 1}. ${s.category.title}` }];
     if (s.type === "swap") return [{ index, label: `${t.marking_}, ${t.round(s.round).toLocaleLowerCase()}` }];
+    if (s.type === "scores") return [{ index, label: t.results(s.round) }];
     if (s.type === "tiebreaker") return [{ index, label: t.tiebreaker }];
     if (s.type === "end") return [{ index, label: t.end }];
     return [];

@@ -11,7 +11,7 @@ const sources = ["src/app/api", "src/lib", "src/components/admin"].flatMap((dir)
 // Plain sentences only; the ones with values in them are covered below.
 const CALLS = [
   /(?:failure\(\d+,|new Error\(|new ClaudeUnavailable\(|startProgress\(job,|showSteps\(job,|markGenerating\(id,|refusal =|message:)\s*"([^"]+)"/g,
-  /const (?:STOPPED|INTERRUPTED) = "([^"]+)"/g,
+  /const (?:STOPPED|INTERRUPTED|QUIZ_CHANGED|TOO_MANY_POINTS|TOO_MANY_TEAMS) = "([^"]+)"/g,
 ];
 // Bugs rather than messages for the host.
 const INTERNAL = ["Quiz disappeared", "Invalid quiz id"];

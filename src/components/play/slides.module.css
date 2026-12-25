@@ -1,0 +1,96 @@
+.slide { position: relative; container-type: size; width: 100%; height: 100%; overflow: hidden; background: var(--ground); color: var(--on); }
+/* One unit is 1% of a 16:9 slide's width, whatever box the slide is in. */
+.canvas { --u: min(1cqw, 1.7778cqh); position: absolute; inset: 0; line-height: 1.2; }
+.canvas h1 { font-family: var(--font-display); font-weight: 400; line-height: 1.02; }
+.hidden { visibility: hidden; }
+
+/* The beer mat: a disc with a printed ring. Positioned so it bleeds off an edge. */
+.mat { position: absolute; aspect-ratio: 1; border-radius: 50%; background: var(--on); color: var(--ground); font-family: var(--font-display); }
+.mat::after { content: ""; position: absolute; inset: 3.5%; border: calc(var(--u) * 0.5) solid currentColor; border-radius: 50%; }
+.matFace { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1; }
+.matNumber { font-size: calc(var(--u) * 20); }
+.matLine { display: flex; align-items: center; gap: 0.3em; font-size: calc(var(--u) * 3); }
+.matName { font-size: calc(var(--u) * 4.6); line-height: 1.08; }
+.matIcon { font-size: calc(var(--u) * 17); }
+.lager { background: var(--lager); color: var(--ink); }
+.cherry { background: var(--cherry); color: var(--paper); }
+.sky { background: var(--sky); color: var(--ink); }
+
+.foot { position: absolute; right: calc(var(--u) * 4); bottom: calc(var(--u) * 2.5); max-width: 60%; font-family: var(--font-display); font-size: calc(var(--u) * 2.2); text-align: right; }
+
+.titleBox { position: absolute; display: flex; flex-direction: column; justify-content: safe center; gap: 0.25em; overflow: hidden; padding-bottom: 0.12em; font-size: calc(var(--u) * var(--fit, 1) * 10); }
+.titleBox h1 { font-size: 1em; }
+/* Under a title: these shrink only a little, however far a long title has to. */
+.sub { font-size: calc(var(--u) * (2.2 + var(--fit, 1) * 1.4)); font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.detail { font-size: calc(var(--u) * (1.8 + var(--fit, 1) * 0.8)); font-weight: 600; line-height: 1.35; text-wrap: pretty; }
+
+.category .titleBox { left: calc(var(--u) * 6); top: 8%; bottom: 16%; width: calc(var(--u) * 54); }
+.category .foot { right: auto; left: calc(var(--u) * 6); text-align: left; }
+.categoryMat { width: calc(var(--u) * 52); right: calc(var(--u) * -16); top: calc(50% - var(--u) * 26); }
+.categoryMat .matFace { inset: 0 calc(var(--u) * 16) 0 0; }
+.rollIn { animation: roll 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes roll { from { transform: translateX(75%) rotate(160deg); } }
+
+.notice .titleBox { left: calc(var(--u) * 6); top: 8%; bottom: 14%; width: calc(var(--u) * 55); }
+.notice .foot { right: auto; left: calc(var(--u) * 6); text-align: left; }
+.noticeMat { width: calc(var(--u) * 46); right: calc(var(--u) * -12); top: calc(50% - var(--u) * 23); }
+.noticeMat .matFace { inset: 0 calc(var(--u) * 10) 0 calc(var(--u) * 2); }
+
+.rulesMat { width: calc(var(--u) * 46); left: calc(var(--u) * -14); top: calc(50% - var(--u) * 23); }
+.rulesMat .matFace { inset: 0 calc(var(--u) * 2) 0 calc(var(--u) * 14); }
+.rulesBox { position: absolute; left: calc(var(--u) * 38); right: calc(var(--u) * 5); top: 7%; bottom: 7%; display: flex; flex-direction: column; justify-content: safe center; overflow: hidden; padding-bottom: 0.12em; font-size: calc(var(--u) * var(--fit, 1) * 3.4); }
+.rulesBox li { padding: 0.55em 0; font-weight: 700; border-top: calc(var(--u) * 0.3) solid var(--on); text-wrap: balance; }
+.rulesBox li:first-child { border-top: 0; }
+
+.questionMat { width: calc(var(--u) * 40); left: calc(var(--u) * -14); top: calc(50% - var(--u) * 20); }
+.questionMat .matFace { inset: 0 0 0 calc(var(--u) * 14); }
+.body { position: absolute; left: calc(var(--u) * 31); right: calc(var(--u) * 5); top: 7%; bottom: 13%; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 3); }
+.promptBox { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; gap: 0.6em; overflow: hidden; padding-bottom: 0.12em; font-size: calc(var(--u) * var(--fit, 1) * 5.6); }
+.prompt { font-weight: 800; line-height: 1.18; letter-spacing: -0.01em; text-wrap: pretty; }
+.asked { font-size: 0.55em; font-weight: 700; line-height: 1.3; text-wrap: pretty; }
+.media { flex: none; }
+
+.withAudio .promptBox { justify-content: safe flex-end; }
+.withAudio .body { bottom: 16%; }
+.withAudio .media { min-height: calc(var(--u) * 14); display: flex; align-items: center; }
+
+.matLine.matWord { font-size: calc(var(--u) * 2.5); }
+
+.withVideo .questionMat { width: calc(var(--u) * 30); left: calc(var(--u) * -11); top: calc(50% - var(--u) * 15); }
+.withVideo .questionMat .matFace { inset: 0 0 0 calc(var(--u) * 11); }
+.withVideo .matNumber { font-size: calc(var(--u) * 13); }
+.withVideo .matLine { font-size: calc(var(--u) * 2.4); }
+.withVideo .body { left: calc(var(--u) * 24); top: 5%; bottom: 12%; gap: calc(var(--u) * 1.5); }
+.withVideo .promptBox { flex: 0 0 18%; text-align: center; font-size: calc(var(--u) * var(--fit, 1) * 4); }
+.withVideo .media { flex: 1; min-height: 0; }
+
+.bigAnswer { margin-bottom: 0.3em; font-family: var(--font-display); font-size: 1.9em; line-height: 1.05; }
+
+.recapHead { position: absolute; left: calc(var(--u) * 5); right: calc(var(--u) * 5); top: 5%; display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--u) * 3); }
+.recapHead h1 { font-size: calc(var(--u) * 4); }
+.recapHead p { font-size: calc(var(--u) * 2); font-weight: 700; }
+.recapBox { position: absolute; left: calc(var(--u) * 5); right: calc(var(--u) * 5); top: 19%; bottom: 5%; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0.12em; font-size: calc(var(--u) * var(--fit, 1) * 2.9); }
+.recapWithVideo .recapBox { right: 46%; }
+.recapVideo { position: absolute; left: 57%; right: calc(var(--u) * 4); top: 22%; bottom: 8%; }
+
+.rows { flex: 1 0 auto; display: flex; flex-direction: column; }
+.row { flex: 1 0 auto; display: flex; align-items: center; gap: 0.7em; padding: 0.22em 0.5em; border-radius: 0.5em; }
+.number { flex: none; display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--on); color: var(--ground); font-family: var(--font-display); line-height: 1; }
+.rowText { flex: 1; min-width: 0; font-weight: 700; line-height: 1.22; overflow-wrap: break-word; text-wrap: pretty; }
+.pick { flex: none; display: grid; place-items: center; width: 1.7em; height: 1.7em; padding: 0; border: 0.12em solid var(--on); border-radius: 50%; background: none; color: inherit; }
+.pick[aria-pressed="true"] { background: var(--on); color: var(--ground); }
+
+.answerSide { position: absolute; left: calc(var(--u) * 2.5); width: 47%; top: 4%; bottom: 3%; display: flex; flex-direction: column; gap: calc(var(--u) * 1.5); }
+.answerSide h1 { padding-left: calc(var(--u) * 1.5); font-size: calc(var(--u) * 3); }
+.answerBox { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0.12em; font-size: calc(var(--u) * var(--fit, 1) * 3); }
+.rowText strong { display: block; font-family: var(--font-display); font-weight: 400; line-height: 1.12; }
+.rowText small { display: block; font-size: 0.6em; font-weight: 600; }
+.current { background: var(--on); color: var(--ground); }
+.current .number { background: var(--ground); color: var(--on); }
+.current .rowText { animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; transform-origin: left center; }
+.reveal { animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes pop { from { opacity: 0; transform: scale(0.7); } }
+
+.miniSide { position: absolute; right: calc(var(--u) * 2.5); width: 46%; top: 4%; bottom: 3%; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 2); }
+.mini { flex: none; aspect-ratio: 16 / 9; border: calc(var(--u) * 0.6) solid var(--on); border-radius: calc(var(--u) * 1.6); overflow: hidden; }
+.factBox { flex: 0 1 30%; min-height: 0; overflow: hidden; padding-bottom: 0.12em; font-size: calc(var(--u) * var(--fit, 1) * 2.4); font-weight: 600; line-height: 1.35; text-align: center; text-wrap: pretty; }

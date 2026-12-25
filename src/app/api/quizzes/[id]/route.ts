@@ -1,32 +1,36 @@
-import { deleteQuiz, getQuiz, updateQuiz } from "@/lib/store";
+import { failure, notFound, type Context } from "@/lib/engine/http";
+import { loadQuiz, removeQuiz } from "@/lib/engine/jobs";
+import { updateQuiz } from "@/lib/store";
 import { QuizPatchSchema } from "@/lib/types";
 
-type Context = { params: Promise<{ id: string }> };
-const notFound = () => Response.json({ error: "This quiz doesn't exist." }, { status: 404 });
+export const runtime = "nodejs";
 
 export async function GET(_: Request, { params }: Context) {
-  const quiz = await getQuiz((await params).id);
+  const quiz = await loadQuiz((await params).id);
   return quiz ? Response.json(quiz) : notFound();
 }
 
 export async function PATCH(request: Request, { params }: Context) {
   const { id } = await params;
   const patch = QuizPatchSchema.safeParse(await request.json().catch(() => null));
-  if (!patch.success) return Response.json({ error: patch.error.issues[0].message }, { status: 400 });
+  if (!patch.success) return failure(400, patch.error.issues[0].message);
+  if (!(await loadQuiz(id))) return notFound();
 
-  let busy = false;
+  let refusal = "";
   const { title, ...content } = patch.data;
   const quiz = await updateQuiz(id, (q) => {
     // The agent owns the content while it works; an edit now would be overwritten.
-    if ((busy = q.status === "generating")) return q;
+    if (q.status === "generating") refusal = "Wait until the agent has finished, then edit.";
+    else if (content.status && !(content.categories ?? q.categories).length) refusal = "There is no quiz here yet. Try generating it again.";
+    if (refusal) return q;
     return { ...q, ...content, setup: title ? { ...q.setup, title } : q.setup };
   });
   if (!quiz) return notFound();
-  if (busy) return Response.json({ error: "Wait until the agent has finished, then edit." }, { status: 409 });
+  if (refusal) return failure(409, refusal);
   return Response.json(quiz);
 }
 
 export async function DELETE(_: Request, { params }: Context) {
-  await deleteQuiz((await params).id);
+  await removeQuiz((await params).id);
   return new Response(null, { status: 204 });
 }

@@ -1,0 +1,10 @@
+.mat {
+  flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  width: var(--size); height: var(--size); border-radius: 50%; background: var(--ground); color: var(--on-ground);
+  /* the printed ring just inside the edge of a mat */
+  outline: 2px solid var(--on-ground); outline-offset: -6px; line-height: 1;
+}
+.medium { --size: 4.25rem; }
+.small { --size: 3.5rem; }
+.number { font-family: var(--font-display); font-size: calc(var(--size) * 0.36); }
+.kind { font-size: 0.7rem; font-weight: 700; margin-top: 1px; }

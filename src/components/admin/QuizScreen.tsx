@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Quiz, QuizPatch } from "@/lib/types";
 import { api, ApiError, messageOf } from "./api";
 import { ConfirmButton } from "./ConfirmButton";
+import { useHosted } from "./Hosted";
 import { useStrings } from "./Language";
 import { ProgressView } from "./ProgressView";
 import { Review } from "./Review";
@@ -15,9 +16,13 @@ import ui from "./ui.module.css";
 /** Saves a change computed from the latest version of the quiz. Rejects with a message fit to show. */
 export type Save = (change: (quiz: Quiz) => QuizPatch) => Promise<void>;
 
+/** All that can be edited here. Points aren't, so new ones don't get in the way of an edit. */
+const contentOf = (quiz: Quiz) => JSON.stringify([quiz.setup.title, quiz.status, quiz.categories, quiz.tiebreaker]);
+
 export function QuizScreen({ initial }: { initial: Quiz }) {
   const t = useStrings();
   const router = useRouter();
+  const hosted = useHosted();
   const [quiz, setQuiz] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
@@ -62,7 +67,19 @@ export function QuizScreen({ initial }: { initial: Quiz }) {
   // Edits go out one at a time: each patch carries whole lists, so it must build on the one before.
   const save = useCallback<Save>(
     (change) => {
-      const run = queue.current.then(async () => accept(await api<Quiz>(url, "PATCH", change(latest.current))));
+      const send = async (): Promise<void> => {
+        const base = latest.current;
+        try {
+          accept(await api<Quiz>(url, "PATCH", { ...change(base), basedOn: base.updatedAt }));
+        } catch (e) {
+          if (!(e instanceof ApiError && e.status === 412)) throw e;
+          const newer = await api<Quiz>(url);
+          accept(newer);
+          if (contentOf(newer) !== contentOf(base)) throw e;
+          await send();
+        }
+      };
+      const run = queue.current.then(send);
       queue.current = run.catch(() => undefined);
       return run;
     },
@@ -118,8 +135,12 @@ export function QuizScreen({ initial }: { initial: Quiz }) {
           <p className={ui.error}>{quiz.error ? t.message(quiz.error) : t.screen.nothing}</p>
           {error && <p className={ui.error} role="alert">{t.message(error)}</p>}
           <div className={ui.row}>
-            <button type="button" className={ui.primary} disabled={busy} onClick={() => act(() => api(`${url}/retry`, "POST"))}>{t.screen.retry}</button>
-            <Link className={ui.button} href={`/new?from=${quiz.id}`}>{t.screen.changeSetup}</Link>
+            {!hosted && (
+              <>
+                <button type="button" className={ui.primary} disabled={busy} onClick={() => act(() => api(`${url}/retry`, "POST"))}>{t.screen.retry}</button>
+                <Link className={ui.button} href={`/new?from=${quiz.id}`}>{t.screen.changeSetup}</Link>
+              </>
+            )}
             <ConfirmButton label={t.delete} question={t.deleteQuiz.question} confirm={t.deleteQuiz.confirm} onConfirm={remove} />
           </div>
         </section>

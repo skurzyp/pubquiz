@@ -29,12 +29,16 @@ const EXACT: Record<string, string> = {
   "There is no room for another team on the results slide.": "Na slajdzie z wynikami nie zmieści się więcej drużyn.",
   "Those scores couldn't be read. Reload the page and try again.": "Nie udało się odczytać tych punktów. Odśwież stronę i spróbuj ponownie.",
   "There's nothing to undo.": "Nie ma czego cofać.",
+  "That's not the password.": "To nie jest właściwe hasło.",
+  "This quiz was changed somewhere else in the meantime, so your change wasn't saved. You now see the newer version. Make your change again.": "Ktoś w międzyczasie zmienił ten quiz w innym miejscu, więc twoja zmiana nie została zapisana. Widzisz teraz nowszą wersję. Wprowadź zmianę jeszcze raz.",
+  "You're logged out. Reload the page to log in again.": "Sesja wygasła. Odśwież stronę, żeby zalogować się ponownie.",
   "The clip has to end after it starts.": "Koniec nagrania musi być po początku.",
   "That doesn't look like a YouTube video link.": "To nie wygląda na link do filmu na YouTube.",
   "That video doesn't exist or can't be played outside YouTube.": "To wideo nie istnieje albo nie można go odtwarzać poza YouTube.",
   "No playable original of that song was found. Check the artist and title.": "Nie znaleziono oryginału tej piosenki do odtworzenia. Sprawdź wykonawcę i tytuł.",
 
   // The agent's work
+  "The agent works only on the computer where it's signed in to Claude. Open the app there to write or change quizzes with it.": "Agent działa tylko na komputerze, na którym jest zalogowany do Claude'a. Otwórz aplikację tam, żeby pisać lub zmieniać z nim quizy.",
   "You stopped it.": "Praca została zatrzymana.",
   "The agent was interrupted before it finished (the app restarted). Start it again.": "Agent nie zdążył skończyć, bo aplikacja uruchomiła się ponownie. Zacznij jeszcze raz.",
   "The agent didn't find anything to change. Point at a category or question, or say more about what you'd like.": "Agent nie znalazł nic do zmiany. Wskaż kategorię lub pytanie albo napisz dokładniej, czego chcesz.",

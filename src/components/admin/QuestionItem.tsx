@@ -25,7 +25,7 @@ export function QuestionItem({ question, number, categoryId, kind, lang, save, a
   lang: string;
   save: Save;
   ask: QuestionAsk | undefined;
-  /** Null while the whole category is being replaced. */
+  /** Null while the whole category is being replaced, and where the agent can't work. */
   onAsk: ((ask: QuestionAsk | null) => void) | null;
   change: Change;
 }) {

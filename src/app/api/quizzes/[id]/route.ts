@@ -1,4 +1,4 @@
-import { failure, notFound, type Context } from "@/lib/engine/http";
+import { failure, notFound, outdated, type Context } from "@/lib/engine/http";
 import { loadQuiz, removeQuiz } from "@/lib/engine/jobs";
 import { updateQuiz } from "@/lib/store";
 import { QuizPatchSchema } from "@/lib/types";
@@ -17,15 +17,19 @@ export async function PATCH(request: Request, { params }: Context) {
   if (!(await loadQuiz(id))) return notFound();
 
   let refusal = "";
-  const { title, ...content } = patch.data;
+  let stale = false;
+  const { title, basedOn, ...content } = patch.data;
   const quiz = await updateQuiz(id, (q) => {
+    refusal = "";
+    stale = q.updatedAt !== basedOn;
     // The agent owns the content while it works; an edit now would be overwritten.
     if (q.status === "generating") refusal = "Wait until the agent has finished, then edit.";
     else if (content.status && !(content.categories ?? q.categories).length) refusal = "There is no quiz here yet. Try generating it again.";
-    if (refusal) return q;
+    if (refusal || stale) return q;
     return { ...q, ...content, setup: title ? { ...q.setup, title } : q.setup };
   });
   if (!quiz) return notFound();
+  if (stale) return outdated();
   if (refusal) return failure(409, refusal);
   return Response.json(quiz);
 }

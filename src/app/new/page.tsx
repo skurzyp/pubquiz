@@ -3,6 +3,7 @@ import { getStrings } from "@/components/admin/language.server";
 import { SetupForm } from "@/components/admin/SetupForm";
 import { TopBar } from "@/components/admin/TopBar";
 import ui from "@/components/admin/ui.module.css";
+import { isHosted, ONLY_AT_HOME } from "@/lib/hosting";
 import { getQuiz } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NewQuiz({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
   const t = await getStrings();
+  if (isHosted())
+    return (
+      <main className={ui.page}>
+        <TopBar />
+        <h1>{t.newQuiz}</h1>
+        <p className={ui.notice}>{t.message(ONLY_AT_HOME)}</p>
+      </main>
+    );
   const { from } = await searchParams;
   const source = typeof from === "string" ? await getQuiz(from) : null;
   return (

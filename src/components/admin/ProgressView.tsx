@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Quiz } from "@/lib/types";
+import { useHosted } from "./Hosted";
 import { useStrings } from "./Language";
 import { Pint } from "./Pint";
 import styles from "./progress.module.css";
@@ -10,6 +11,7 @@ import ui from "./ui.module.css";
 export function ProgressView({ quiz, busy, error, onStop }: { quiz: Quiz; busy: boolean; error: string | null; onStop: () => void }) {
   const strings = useStrings();
   const t = strings.progress;
+  const hosted = useHosted();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
@@ -48,9 +50,11 @@ export function ProgressView({ quiz, busy, error, onStop }: { quiz: Quiz; busy: 
         )}
         <p>{t.patience}</p>
         {error && <p className={ui.error} role="alert">{strings.message(error)}</p>}
-        <div>
-          <button type="button" className={ui.button} disabled={busy} onClick={onStop}>{t.stop}</button>
-        </div>
+        {!hosted && (
+          <div>
+            <button type="button" className={ui.button} disabled={busy} onClick={onStop}>{t.stop}</button>
+          </div>
+        )}
       </div>
     </section>
   );

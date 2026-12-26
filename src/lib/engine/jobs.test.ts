@@ -1,15 +1,17 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createQuiz, getQuiz } from "@/lib/store";
 import type { Quiz } from "@/lib/types";
-import { cancelJob, isRunning, loadQuiz, removeQuiz, startJob, type Job } from "./jobs";
+import { cancelJob, isRunning, loadQuiz, recover, removeQuiz, startJob, type Job } from "./jobs";
 
 vi.mock("server-only", () => ({}));
 beforeAll(() => {
   process.env.QUIZ_DATA_DIR = mkdtempSync(path.join(tmpdir(), "quiz-jobs-"));
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 const category = { id: "c", kind: "text" as const, title: "T", blurb: "", questions: [] };
 const quiz = (id: string, more: Partial<Quiz> = {}): Quiz => ({
@@ -84,5 +86,13 @@ describe("jobs", () => {
     await createQuiz(quiz("six", { categories: [category] }));
     expect(await loadQuiz("five")).toMatchObject({ status: "failed", error: expect.stringContaining("interrupted") });
     expect(await loadQuiz("six")).toMatchObject({ status: "review", error: expect.stringContaining("interrupted") });
+  });
+
+  it("leaves a quiz alone on Vercel, where the job runs on another computer", async () => {
+    await createQuiz(quiz("seven"));
+    const saved = (await getQuiz("seven"))!;
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(await recover(saved)).toBe(saved);
   });
 });

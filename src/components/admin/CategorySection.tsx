@@ -8,6 +8,7 @@ import type { AskControls } from "./asks";
 import type { compare } from "./changes";
 import { ConfirmButton } from "./ConfirmButton";
 import { FoldButton, FoldedSummary } from "./Fold";
+import { useHosted } from "./Hosted";
 import { InlineForm } from "./InlineForm";
 import { useStrings } from "./Language";
 import { Mat } from "./Mat";
@@ -45,6 +46,7 @@ export function CategorySection({ category, index, total, lang, save, asks, chan
   onFold: (folded: boolean) => void;
 }) {
   const t = useStrings();
+  const hosted = useHosted();
   const [editing, setEditing] = useState(false);
   const action = useAction();
   const mat = matFor(index);
@@ -72,12 +74,16 @@ export function CategorySection({ category, index, total, lang, save, asks, chan
           </div>
         </div>
         <div className={styles.bandActions}>
-          <button type="button" className={ui.button} aria-pressed={replacing} onClick={() => request("replace")}>
-            {t.category.newSubject}
-          </button>
-          <button type="button" className={ui.button} aria-pressed={ask?.action === "revise"} onClick={() => request("revise")}>
-            {t.giveFeedback}
-          </button>
+          {!hosted && (
+            <>
+              <button type="button" className={ui.button} aria-pressed={replacing} onClick={() => request("replace")}>
+                {t.category.newSubject}
+              </button>
+              <button type="button" className={ui.button} aria-pressed={ask?.action === "revise"} onClick={() => request("revise")}>
+                {t.giveFeedback}
+              </button>
+            </>
+          )}
           <Menu name={t.home.moreName(category.title)} className={ui.button}>
             <button type="button" className={menu.item} onClick={() => { setEditing(true); onFold(false); }}>{t.category.editTitle}</button>
             <button type="button" className={menu.item} aria-label={t.category.moveUpName(category.title)} disabled={index === 0 || action.pending} onClick={() => move(-1)}>{t.category.moveUp}</button>
@@ -130,7 +136,7 @@ export function CategorySection({ category, index, total, lang, save, asks, chan
               lang={lang}
               save={save}
               ask={asks.asks.questions[question.id]}
-              onAsk={replacing ? null : (next) => asks.setQuestion(question.id, next)}
+              onAsk={replacing || hosted ? null : (next) => asks.setQuestion(question.id, next)}
               change={changes.question(question)}
             />
           ))}

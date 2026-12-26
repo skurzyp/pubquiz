@@ -184,5 +184,7 @@ export const QuizPatchSchema = z.object({
   status: z.enum(["review", "ready"]).optional(),
   categories: z.array(CategorySchema).min(1).optional(),
   tiebreaker: TiebreakerSchema.nullable().optional(),
+  /** `updatedAt` of the version that was edited. Lists are sent whole, so on a newer one they would undo someone else's work. */
+  basedOn: z.string(),
 });
-export type QuizPatch = z.infer<typeof QuizPatchSchema>;
+export type QuizPatch = Omit<z.infer<typeof QuizPatchSchema>, "basedOn">;
